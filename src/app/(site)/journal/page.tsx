@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Inscription } from "@/components/Inscription";
 import { journal } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "تفكير", description: "ما نتعلّمه ونحن نصنع." };
@@ -17,9 +16,6 @@ export default function JournalIndex() {
         <h1 className="rise statement mt-4 max-w-[14ch]" style={{ ["--d" as string]: "0.08s" }}>
           ما نتعلّمه ونحن نصنع.
         </h1>
-        <div className="rise mt-8 overflow-hidden" style={{ ["--d" as string]: "0.16s" }}>
-          <Inscription text="ما نتعلمه ونحن نصنع" repeat={2} className="text-lg" />
-        </div>
       </header>
 
       {/* Lead story, full bleed */}

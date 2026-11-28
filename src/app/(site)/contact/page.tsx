@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inscription } from "@/components/Inscription";
 import { ContactForm } from "./ContactForm";
 import { site } from "@/lib/projects";
 
@@ -17,9 +16,6 @@ export default function Contact() {
           <br />
           السؤال الصحيح.
         </h1>
-        <div className="rise mt-8 overflow-hidden" style={{ ["--d" as string]: "0.16s" }}>
-          <Inscription text="لنبدأ من السؤال الصحيح" className="text-lg" />
-        </div>
         <ol className="mt-12 space-y-5">
           {after.map((a, i) => (
             <li key={a} className="flex gap-4">

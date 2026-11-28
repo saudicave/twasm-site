@@ -5,8 +5,6 @@
 
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Words } from "@/components/Words";
-import { Seal, marks } from "@/components/Marks";
 import { img, type Project } from "@/lib/projects";
 import { asset } from "@/lib/asset";
 import { Curtain, Runner, Poses } from "./signature";
@@ -15,72 +13,42 @@ import { Film, Decompose, Transform, Zoom, Fan, Trail, Stamp, Walkthrough, Slats
 const shots = (p: Project, ns: number[]) => ns.map((n) => ({ src: img(p.slug, n), caption: p.captions?.[n - 1] }));
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-/** Opening block used by worlds without a signature opening. */
-function Intro({ p, image = img(p.slug, 1) }: { p: Project; image?: string }) {
+/** A quiet opening for a world without a signature scene: its title, then one image across the screen. */
+function Opening({ p, image }: { p: Project; image: string }) {
   return (
-    <header className="wrap grid min-h-[100svh] items-end gap-10 pt-28 pb-12 md:grid-cols-[1.15fr_1fr]">
-      <div>
-        <div className="mb-8 flex items-center gap-4" data-reveal data-delay="0.3">
-          <Seal name={p.mark} flat className="h-12 w-12" />
-          <p className="eyebrow opacity-70">
-            {p.index} / {p.name} · {marks[p.mark].en}
-          </p>
-        </div>
-        <h1 className="display font-world">
-          <Words text={p.title} delay={0.15} />
-        </h1>
-        <p className="lead mt-8 max-w-lg opacity-85" data-reveal data-delay="0.5">
-          {p.lead}
-        </p>
+    <header>
+      <div className="px-6 pt-32 pb-14 md:px-[8vw] md:pt-40 md:pb-20">
+        <p className="info rise opacity-70">{p.nameAr} · {p.client}</p>
+        <h1 className="say font-world rise mt-2" style={{ ["--d" as string]: "0.08s" }}>{p.title}</h1>
       </div>
-      <div className="frame aspect-[4/5] w-full md:max-h-[76svh] md:justify-self-end" data-clip>
-        <Image src={image} alt={`${p.nameAr} — ${p.discipline}`} fill priority sizes="(min-width:768px) 45vw, 92vw" />
+      <div className="relative h-[86svh] min-h-[440px] w-full overflow-hidden">
+        <Image src={image} alt={`${p.nameAr} — ${p.discipline}`} fill priority sizes="100vw" className="object-cover" />
       </div>
     </header>
   );
 }
 
-/** The idea behind the world, with its facts. */
+/** The idea behind the world, said once in Naskh. */
 function Idea({ p, title }: { p: Project; title?: string }) {
   return (
-    <section className="wrap grid gap-12 py-24 md:grid-cols-[1fr_2fr] md:py-36">
-      <dl className="grid h-fit grid-cols-2 gap-y-8 text-sm md:grid-cols-1" data-reveal>
-        <div>
-          <dt className="opacity-60">المشروع</dt>
-          <dd className="mt-1 text-lg">
-            {p.nameAr} <span className="latin opacity-70">/ {p.name}</span>
-          </dd>
-        </div>
-        <div>
-          <dt className="opacity-60">المجال</dt>
-          <dd className="mt-1 text-lg">{p.discipline}</dd>
-        </div>
-        <div className="col-span-2 md:col-span-1">
-          <dt className="opacity-60">النطاق</dt>
-          <dd className="mt-2 flex flex-wrap gap-2">
-            {p.scope.map((s) => (
-              <span key={s} className="rounded-full border border-current/30 px-3 py-1">
-                {s}
-              </span>
-            ))}
-          </dd>
-        </div>
-        <div className="col-span-2 md:col-span-1">
-          <dt className="opacity-60">ألوان العالم</dt>
-          <dd className="mt-3 flex gap-2">
-            {p.palette.map(([hex, name]) => (
-              <span key={hex} title={name} className="h-7 w-7 rounded-full border border-current/20" style={{ background: hex }} />
-            ))}
-          </dd>
-        </div>
-      </dl>
-      <div>
-        {title && <h2 className="h2 font-world mb-8">{title}</h2>}
-        <Words as="p" className="h3 !leading-[1.75] font-light" text={p.body} />
-      </div>
+    <section className="px-6 py-24 md:px-[8vw] md:py-36">
+      {title && <h2 className="say-sm font-world mb-8 max-w-3xl" data-reveal>{title}</h2>}
+      <p className="say-sm max-w-4xl opacity-90" data-reveal>{p.body}</p>
     </section>
   );
 }
+
+/** The facts, as one credits line at the end. */
+function Credits({ p }: { p: Project }) {
+  return (
+    <p className="info px-6 pt-10 pb-20 opacity-70 md:px-[8vw]">
+      {p.nameAr} <span className="latin">/ {p.name}</span> · {p.discipline} · {p.scope.join("، ")}
+    </p>
+  );
+}
+
+/** Worlds whose first scene has no visible page title get one for screen readers. */
+const H1 = ({ p }: { p: Project }) => <h1 className="sr-only">{p.nameAr} — {p.title}</h1>;
 
 const scripts: Record<string, (p: Project) => ReactNode> = {
   /* MH — the identity is the act of revealing: curtain → film → chapters → system */
@@ -100,6 +68,7 @@ const scripts: Record<string, (p: Project) => ReactNode> = {
         </div>
         <Gallery chapters={chapters} alt="MH" />
         <Decompose palette={p.palette} word="فنّ الظهور" latin="The Art of Reveal" title="من التفصيل إلى النظام" />
+        <Credits p={p} />
       </>
     );
   },
@@ -134,51 +103,56 @@ const scripts: Record<string, (p: Project) => ReactNode> = {
           { n: "05 — Family", title: "من العالم، إلى اليد.", text: "ورق، خزف، وتغليف. تتغيّر الخامة، وتبقى الشخصية حاضرة.", shots: shots(p, [1, 2, 9, 5, 6, 10, 11, 8]) },
         ]}
       />
+      <Credits p={p} />
     </>
   ),
 
   /* Urwa — everything starts from one knot: walk into the detail */
   urwa: (p) => (
     <>
-      <Intro p={p} />
-      <Zoom wide={img(p.slug, 4)} detail={img(p.slug, 8)} origin="56% 62%" lines={["العقدة.", "ضفيرة واحدة، وطرفان. منها يبدأ كل شيء في عروة."]} alt={["حقيبة عروة", "عقدة الجلد عن قرب"]} />
+      <H1 p={p} />
+      <Zoom wide={img(p.slug, 4)} detail={img(p.slug, 12)} origin="56% 62%" lines={["العقدة.", "ضفيرة واحدة، وطرفان. منها يبدأ كل شيء في عروة."]} alt={["حقيبة عروة", "عقدة الجلد عن قرب"]} />
       <Idea p={p} />
-      <Gallery alt="عروة" chapters={[{ n: "Editorial", title: "الصقر المبرقع يحرس التفاصيل.", shots: shots(p, [2, 3, 5, 6, 7, 9, 10]) }]} />
+      <Gallery alt="عروة" chapters={[{ n: "Editorial", title: "الصقر المبرقع يحرس التفاصيل.", shots: shots(p, [3, 2, 5, 6, 7, 9, 10]) }]} />
+      <Credits p={p} />
     </>
   ),
 
   /* Velidé — the tail is seen before the cat: a striped line carries the world */
   velide: (p) => (
     <>
-      <Intro p={p} />
-      <Idea p={p} />
+      <H1 p={p} />
       <Trail images={range(2, 12).map((n) => img(p.slug, n))} title="اتبع الذيل." stripe={["#e8dcc6", "#6b4a2b"]} alt="مشهد من ڤيلايد" />
+      <Idea p={p} />
+      <Credits p={p} />
     </>
   ),
 
   /* Wahed — eight faces of one flacon: a closed stack opens */
   wahed: (p) => (
     <>
-      <Intro p={p} />
+      <H1 p={p} />
       <Fan images={range(2, 9).map((n) => img(p.slug, n))} title="ثمانية أوجه لعطر واحد." alt="وجه من هوية واحد" />
       <Idea p={p} />
-      <Gallery alt="واحد" chapters={[{ n: "The Collection", title: "من الغطاء إلى الواجهة.", shots: shots(p, [10, 11, 12, 13, 14, 15]) }]} />
+      <Gallery alt="واحد" chapters={[{ n: "The Collection", title: "من الغطاء إلى الواجهة.", shots: shots(p, [14, 10, 11, 12, 13, 15]) }]} />
+      <Credits p={p} />
     </>
   ),
 
   /* CharBull — a loud seal: every application is stamped in */
   charbull: (p) => (
     <>
-      <Intro p={p} image={img(p.slug, 10)} />
+      <Opening p={p} image={img(p.slug, 2)} />
       <Idea p={p} />
-      <Stamp images={range(1, 9).map((n) => img(p.slug, n))} captions={p.captions} title="كل قطعة تحمل الختم." alt="تشاربول" />
+      <Stamp images={range(1, 9).filter((n) => n !== 2).map((n) => img(p.slug, n))} captions={p.captions?.filter((_, i) => i !== 1)} title="كل قطعة تحمل الختم." alt="تشاربول" />
+      <Credits p={p} />
     </>
   ),
 
   /* Jeddah Villa — the same house through a day, then a walk inside */
   "jeddah-villa": (p) => (
     <>
-      <Intro p={p} />
+      <H1 p={p} />
       <Transform
         mode="fade"
         before={img(p.slug, 1)}
@@ -189,22 +163,22 @@ const scripts: Record<string, (p: Project) => ReactNode> = {
       />
       <Idea p={p} />
       <Walkthrough images={range(2, 9).map((n) => img(p.slug, n))} captions={p.captions!.slice(1, 9)} title="من الشارع، إلى الداخل." />
+      <Credits p={p} />
     </>
   ),
 
   /* Villa 27 — three views revealed through the house's own timber fins */
   "villa-27": (p) => (
     <>
-      <h1 className="sr-only">
-        {p.nameAr} — {p.title}
-      </h1>
+      <H1 p={p} />
       <Slats images={range(1, 3).map((n) => img(p.slug, n))} captions={p.captions!} title={p.title} />
       <Idea p={p} />
+      <Credits p={p} />
     </>
   ),
 };
 
 export function World({ p }: { p: Project }) {
   const script = scripts[p.slug];
-  return <>{script ? script(p) : <Intro p={p} />}</>;
+  return <>{script ? script(p) : <Opening p={p} image={img(p.slug, 1)} />}</>;
 }

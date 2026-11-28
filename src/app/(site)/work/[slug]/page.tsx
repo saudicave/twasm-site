@@ -28,19 +28,21 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       <WorldTheme bg={p.tone} ink={ink} />
       <World p={p} />
 
-      {/* Leaving this world: the next one is shown in its own colours */}
-      <Link href={`/work/${next.slug}`} className={`relative block ${worldFonts[next.slug] ?? ""}`} style={{ background: next.tone, color: next.ink === "light" ? "#f1ebe1" : "#1e1e1c" }}>
-        <div className="wrap grid items-center gap-10 py-24 md:grid-cols-[1.4fr_1fr] md:py-36">
-          <div>
-            <p className="mb-6 text-sm opacity-70">العالم التالي</p>
-            <h2 className="statement font-world">{next.title}</h2>
-            <p className="mt-6 opacity-80">
-              {next.nameAr} · {next.discipline}
-            </p>
+      {/* Leaving this world: the next one, quietly, in its own colour */}
+      <Link
+        href={`/work/${next.slug}`}
+        className={`group block ${worldFonts[next.slug] ?? ""}`}
+        style={{ background: next.tone, color: next.ink === "light" ? "#e7e3de" : "#1e1e1c" }}
+      >
+        <div className="flex flex-col items-center px-6 py-24 text-center md:py-32">
+          <p className="info opacity-70">العالم التالي</p>
+          <div className="arch relative mt-10 aspect-[3/4] w-[min(60vw,300px)] overflow-hidden">
+            <Image src={img(next.slug, next.slug === "mh" ? 14 : 1)} alt="" fill sizes="300px" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.04]" />
           </div>
-          <div className="frame zoom aspect-[4/5] w-full md:max-w-sm md:justify-self-end">
-            <Image src={img(next.slug, 1)} alt="" fill sizes="(min-width:768px) 28vw, 92vw" />
-          </div>
+          <p className="trait mt-2">{next.sima[0]}</p>
+          <p className="info opacity-80">
+            {next.nameAr} · {next.client}
+          </p>
         </div>
       </Link>
     </article>

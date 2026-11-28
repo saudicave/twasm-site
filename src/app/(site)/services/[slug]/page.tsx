@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Mark } from "@/components/Marks";
-import { Inscription } from "@/components/Inscription";
 import { services, getService } from "@/lib/services";
 import { getProject, img } from "@/lib/projects";
 
@@ -12,134 +11,99 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
-  const s = getService((await params).slug);
+  const { slug } = await params;
+  const s = getService(slug);
   return s ? { title: `${s.name} — ${s.line}`, description: s.intro } : {};
 }
 
-const ar = (n: number) => n.toLocaleString("ar-SA");
-
+/* A service chapter: no boxes. Large Naskh lines, quiet Plex text, the work in its own colour. */
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
   const { slug } = await params;
   const s = getService(slug);
   if (!s) notFound();
-  const idx = services.indexOf(s);
-  const next = services[(idx + 1) % services.length];
+  const next = services[(services.indexOf(s) + 1) % services.length];
 
   return (
     <article>
-      {/* ---------- Chapter opening ---------- */}
-      <header className="wrap grid gap-12 pt-28 pb-16 md:grid-cols-12 md:gap-6 md:pt-36 md:pb-24">
-        <div className="flex flex-col justify-end md:col-span-7">
-          <p className="rise small-label">
-            الفصل {ar(idx + 1)} من {ar(services.length)} · الخدمات
-          </p>
-          <h1 className="rise statement mt-4" style={{ ["--d" as string]: "0.06s" }}>
+      <header className="flex flex-col gap-12 px-6 pt-32 pb-20 md:flex-row md:items-end md:gap-16 md:px-[8vw] md:pt-40 md:pb-28">
+        <div className="flex-1">
+          <p className="info rise text-mute">الخدمات</p>
+          <h1 className="say rise mt-2" style={{ ["--d" as string]: "0.06s" }}>
             {s.name}
           </h1>
-          <p className="rise statement-sm mt-2 text-mute" style={{ ["--d" as string]: "0.12s" }}>
+          <p className="say-sm rise text-mute" style={{ ["--d" as string]: "0.12s" }}>
             {s.line}
           </p>
-          <p className="rise lead mt-8 max-w-xl" style={{ ["--d" as string]: "0.18s" }}>
+          <p className="info rise mt-8 max-w-xl" style={{ ["--d" as string]: "0.18s" }}>
             {s.intro}
           </p>
-          <div className="rise mt-10 overflow-hidden" style={{ ["--d" as string]: "0.24s" }}>
-            <Inscription text={s.name + " " + s.line} className="text-lg" />
-          </div>
         </div>
-        <div className="rise relative md:col-span-5" style={{ ["--d" as string]: "0.2s" }}>
-          <div className="arch relative aspect-[3/4] overflow-hidden bg-soft">
-            <Image src={img(s.cover[0], s.cover[1])} alt="" fill priority sizes="(min-width:768px) 40vw, 92vw" className="object-cover" />
-          </div>
-          <div className="absolute -bottom-6 left-6 grid h-20 w-20 place-items-center rounded-full bg-bg text-accent shadow-[0_10px_30px_-12px_rgba(0,0,0,.3)]">
-            <Mark name={s.mark} className="h-10 w-10" />
-          </div>
+        <div className="rise arch relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-soft md:w-[min(30vw,460px)]" style={{ ["--d" as string]: "0.2s" }}>
+          <Image src={img(s.cover[0], s.cover[1])} alt="" fill priority sizes="(min-width:768px) 30vw, 92vw" className="object-cover" />
         </div>
       </header>
 
-      {/* ---------- When you need it ---------- */}
-      <section className="border-t border-line py-20 md:py-28">
-        <div className="wrap grid gap-10 md:grid-cols-12 md:gap-6">
-          <h2 className="statement-sm md:col-span-4">متى تحتاج هذا الفصل؟</h2>
-          <ul className="grid gap-px overflow-hidden rounded-[20px] border border-line bg-line md:col-span-8 md:grid-cols-3">
-            {s.signals.map((sig, i) => (
-              <li key={sig} className="bg-bg p-7" data-reveal>
-                <span className="text-sm text-mute">{ar(i + 1)}</span>
-                <p className="mt-4 text-lg leading-8">{sig}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="bg-soft px-6 py-24 md:px-[8vw] md:py-32">
+        <h2 className="info text-mute">متى تحتاجه</h2>
+        <ul className="mt-6 space-y-4">
+          {s.signals.map((sig) => (
+            <li key={sig} className="say-sm max-w-4xl" data-reveal>
+              {sig}
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ---------- How it unfolds: a carved path ---------- */}
-      <section className="bg-soft py-20 md:py-28">
-        <div className="wrap">
-          <p className="small-label">كيف نشتغل</p>
-          <h2 className="statement-sm mt-3">أربع مراحل، وتعرف في كل واحدة أين وصلنا.</h2>
-          <div className="relative mt-16">
-            {/* The path, cut like a groove in stone */}
-            <svg className="absolute inset-x-0 top-7 hidden h-4 w-full md:block" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 2 C 12 0.4, 22 3.6, 33 2 S 55 0.4, 66 2 S 88 3.6, 100 2" fill="none" stroke="var(--line)" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <ol className="relative grid gap-10 md:grid-cols-4 md:gap-6">
-              {s.steps.map((st, i) => (
-                <li key={st.title} data-reveal data-delay={i * 0.08}>
-                  <span className="relative z-10 grid h-14 w-14 place-items-center rounded-full border border-line bg-bg text-xl">{ar(i + 1)}</span>
-                  <h3 className="h3 mt-6">{st.title}</h3>
-                  <p className="mt-2 leading-8 text-mute">{st.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
+      <section className="px-6 py-24 md:px-[8vw] md:py-32">
+        <h2 className="info text-mute">كيف نشتغل</h2>
+        <ol className="mt-8 grid gap-10 md:grid-cols-4 md:gap-8">
+          {s.steps.map((st) => (
+            <li key={st.title} className="border-t border-ink pt-5" data-reveal>
+              <h3 className="say-sm">{st.title}</h3>
+              <p className="info mt-2 text-mute">{st.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ---------- What you receive ---------- */}
-      <section className="wrap py-20 md:py-28">
-        <div className="grid gap-10 md:grid-cols-12 md:gap-6">
-          <div className="md:col-span-4">
-            <p className="small-label">ما تستلمه</p>
-            <h2 className="statement-sm mt-3">كل شيء تحتاجه، في مكانه.</h2>
-          </div>
-          <ul className="grid grid-cols-2 gap-4 md:col-span-8 lg:grid-cols-3">
-            {s.deliverables.map((d) => (
-              <li key={d.title} className="flex aspect-[5/4] flex-col justify-between rounded-[20px] border border-line p-6" data-reveal>
-                <Mark name={d.mark} className="h-9 w-9 text-accent" />
-                <p className="text-lg leading-7">{d.title}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="px-6 pb-24 md:px-[8vw] md:pb-32">
+        <h2 className="info text-mute">ما تستلمه</h2>
+        <ul className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+          {s.deliverables.map((d) => (
+            <li key={d.title} className="flex items-center gap-4" data-reveal>
+              <Mark name={d.mark} className="h-8 w-8 shrink-0 text-accent" />
+              <span className="say-sm !text-[clamp(1.4rem,2vw,1.9rem)]">{d.title}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* ---------- Work from this chapter: full bleed ---------- */}
-      <section aria-label="أعمال من هذا الفصل">
-        {s.work.map((slug) => {
-          const p = getProject(slug)!;
-          return (
-            <Link key={slug} href={`/work/${slug}`} className="group relative block h-[86svh] min-h-[480px] overflow-hidden" style={{ background: p.tone }}>
-              <Image src={img(slug, 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="100vw" className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="wrap absolute inset-x-0 bottom-0 pb-12 text-white">
-                <p className="text-sm opacity-75">من هذا الفصل · {p.client}</p>
-                <p className="statement-sm mt-2">{p.nameAr}</p>
-                <p className="mt-1 opacity-85">{p.lead}</p>
+      {/* Work from this chapter, each in its own colour */}
+      {s.work.map((w, i) => {
+        const p = getProject(w)!;
+        const light = p.ink === "light";
+        return (
+          <Link key={w} href={`/work/${w}`} className="group block" style={{ background: p.tone, color: light ? "#e7e3de" : "#1e1e1c" }}>
+            <div className={`flex flex-col gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] md:py-28 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
+              <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(30vw,460px)]">
+                <Image src={img(w, w === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 30vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" />
               </div>
-            </Link>
-          );
-        })}
-      </section>
+              <div>
+                <p className="info opacity-70">من هذا الفصل</p>
+                <p className="trait">{p.sima[0]}</p>
+                <p className="info opacity-85">
+                  {p.nameAr} · {p.lead}
+                </p>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
 
-      {/* ---------- Next chapter ---------- */}
-      <Link href={`/services/${next.slug}`} className="group block border-t border-line">
-        <div className="wrap flex flex-wrap items-center justify-between gap-6 py-16 md:py-24">
-          <div>
-            <p className="small-label">الفصل التالي</p>
-            <p className="statement mt-2">{next.name}</p>
-            <p className="statement-sm text-mute">{next.line}</p>
-          </div>
-          <span className="grid h-16 w-16 place-items-center rounded-full border border-line text-2xl transition-transform group-hover:-translate-x-2">←</span>
-        </div>
+      <Link href={`/services/${next.slug}`} className="group block px-6 py-20 md:px-[8vw] md:py-28">
+        <p className="info text-mute">الفصل التالي</p>
+        <p className="say group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.35em]">{next.name}</p>
+        <p className="say-sm text-mute">{next.line}</p>
       </Link>
     </article>
   );

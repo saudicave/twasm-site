@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Inscription } from "@/components/Inscription";
 import { Mark, marks, type MarkName } from "@/components/Marks";
 import { img } from "@/lib/projects";
 
@@ -41,9 +40,6 @@ export default function About() {
           <p className="rise lead mt-8 max-w-xl" style={{ ["--d" as string]: "0.16s" }}>
             في العربية، المتوسّم هو من يرى في الشيء ما يدلّ على حقيقته. هذا ما نفعله مع كل علامة: نقرأ ما يميّزها، ثم نصنع منه هوية تُعرف وتبقى.
           </p>
-          <div className="rise mt-8 overflow-hidden" style={{ ["--d" as string]: "0.24s" }}>
-            <Inscription text="التوسم قراءة العلامات" className="text-lg" />
-          </div>
         </div>
         <div className="rise md:col-span-5" style={{ ["--d" as string]: "0.2s" }}>
           <div className="arch relative aspect-[3/4] overflow-hidden bg-soft">
@@ -52,40 +48,33 @@ export default function About() {
         </div>
       </header>
 
-      <section className="border-t border-line py-20 md:py-28">
-        <div className="wrap grid gap-10 md:grid-cols-12 md:gap-6">
-          <div className="md:col-span-4">
-            <p className="small-label">قيمنا</p>
-            <h2 className="statement-sm mt-3">أربع كلمات نرجع لها في كل قرار.</h2>
-          </div>
-          <ul className="grid gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2 md:col-span-8">
-            {values.map((v) => (
-              <li key={v.title} className="bg-bg p-7" data-reveal>
-                <h3 className="statement-sm">{v.title}</h3>
-                <p className="mt-3 leading-8 text-mute">{v.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <section className="px-6 py-24 md:px-[8vw] md:py-32">
+        <h2 className="info text-mute">قيمنا</h2>
+        <ul className="mt-8 grid gap-10 md:grid-cols-2 md:gap-x-16">
+          {values.map((v) => (
+            <li key={v.title} data-reveal>
+              <p className="say-sm">{v.title}</p>
+              <p className="info mt-1 text-mute">{v.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* The marks of the cave: the identity's alphabet */}
-      <section className="bg-soft py-20 md:py-28">
-        <div className="wrap">
-          <p className="small-label">علامات الكهف</p>
-          <h2 className="statement-sm mt-3 max-w-[26ch]">ثماني علامات مستوحاة من نقوش الأرض، كل واحدة تحمل معنى.</h2>
-          <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {(Object.keys(marks) as MarkName[]).map((m) => (
-              <li key={m} className="flex aspect-square flex-col items-center justify-center gap-4 rounded-[20px] bg-bg p-4 text-center" data-reveal>
-                <Mark name={m} className="h-12 w-12 text-accent" />
-                <div>
-                  <p className="text-lg">{marks[m].ar}</p>
-                  <p className="text-sm text-mute">{markMeaning[m]}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+      {/* The marks of the cave, carved into stone */}
+      <section className="bg-[#e7e3de] px-6 py-24 text-[#1e1e1c] md:px-[8vw] md:py-32">
+        <h2 className="info opacity-70">علامات الكهف</h2>
+        <p className="say-sm mt-2 max-w-3xl">ثماني علامات مستوحاة من نقوش الأرض، كل واحدة تحمل معنى.</p>
+        <ul className="mt-16 grid grid-cols-2 gap-x-6 gap-y-14 md:grid-cols-4">
+          {(Object.keys(marks) as MarkName[]).map((m) => (
+            <li key={m} className="text-center" data-reveal>
+              <span className="carved mx-auto block w-[min(30vw,150px)] [--carve:#e7e3de]" aria-hidden="true">
+                <Mark name={m} className="h-full w-full" />
+              </span>
+              <p className="say-sm mt-3">{marks[m].ar}</p>
+              <p className="info opacity-70">{markMeaning[m]}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="wrap flex flex-wrap items-end justify-between gap-8 py-20 md:py-28">

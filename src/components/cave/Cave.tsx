@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * The home page as one walk: daylight outside → enter the cave → the work glows
- * inside like treasure → back out into the light.
- * Apple's discipline: one idea per screen, very few words, big type, the work lit.
+ * The home page as one walk: daylight outside → enter the cave → the work →
+ * what we make → back out to the light.
+ * Simple and quiet: Naskh carries the feeling (three sizes only), Plex carries
+ * information, and the only motion is the cave mouth and a gentle fade.
  */
 
 import Image from "next/image";
@@ -11,15 +12,15 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { Inscription } from "@/components/Inscription";
-import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
+import { Stage, scrub, useScene, useSceneRef } from "@/components/story/engine";
 
-const DARK = { bg: "#0b0a09", ink: "#f3f1ec" };
+const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
 
 function setTone(dark: boolean) {
   const root = document.documentElement.style;
   if (dark) {
-    root.setProperty("--w-bg", DARK.bg);
-    root.setProperty("--w-ink", DARK.ink);
+    root.setProperty("--w-bg", CAVE.bg);
+    root.setProperty("--w-ink", CAVE.ink);
   } else {
     root.removeProperty("--w-bg");
     root.removeProperty("--w-ink");
@@ -29,204 +30,191 @@ function setTone(dark: boolean) {
 /** The header follows the walk: light outside, dark inside. */
 export function useHeaderTone() {
   useEffect(() => {
-    const set = setTone;
     const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-tone]"));
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) set((e.target as HTMLElement).dataset.tone === "dark");
+        for (const e of entries) if (e.isIntersecting) setTone((e.target as HTMLElement).dataset.tone === "dark");
       },
       { rootMargin: "0px 0px -96% 0px" },
     );
     sections.forEach((s) => io.observe(s));
     return () => {
       io.disconnect();
-      set(false);
+      setTone(false);
     };
   }, []);
 }
 
-/* ------------------------------------------------------------------ */
-/* 1 · Outside, in daylight. The mouth of the cave opens and swallows you. */
+/** A cave mouth: a true arch that only ever scales uniformly, so it never turns into a box. */
+function Mouth({ className, color }: { className: string; color: string }) {
+  return (
+    <div
+      className={`${className} absolute aspect-[2/3] w-[min(22vw,30svh)] max-md:w-[46vw]`}
+      style={{ background: color, borderRadius: "999px 999px 0 0", transformOrigin: "50% 100%" }}
+      aria-hidden="true"
+    />
+  );
+}
+
+/* 1 · Outside, in daylight. The mouth of the cave grows and swallows you. */
 export function Entrance() {
   const ref = useSceneRef();
   useScene(ref, (el) => {
-    const mouth = () => {
-      const w = el.clientWidth, h = window.innerHeight;
-      const mw = Math.min(w * (w < 700 ? 0.5 : 0.2), h * 0.3);
-      const mh = h * 0.3;
-      const side = (w - mw) / 2;
-      return `inset(${h - mh}px ${side}px 0px ${side}px round ${mw / 2}px ${mw / 2}px 0px 0px)`;
-    };
+    const mouth = el.querySelector<HTMLElement>(".cv-mouth")!;
+    const cover = () => (Math.hypot(window.innerWidth, window.innerHeight) * 2.2) / mouth.offsetWidth;
     const tl = scrub(el, 0.4);
     tl.eventCallback("onUpdate", () => setTone(tl.progress() > 0.62));
-    tl
-      .fromTo(".cv-mouth", { clipPath: mouth }, { clipPath: "inset(0px 0px 0px 0px round 0px 0px 0px 0px)", duration: 1, ease: "power2.in" }, 0)
-      .to(".cv-out", { opacity: 0, y: -40, scale: 0.96, duration: 0.45 }, 0.1)
-      .fromTo(".cv-in", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.25 }, 0.75);
+    tl.fromTo(mouth, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
+      .to(".cv-out", { opacity: 0, y: -40, duration: 0.4 }, 0.08)
+      .fromTo(".cv-in", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.9);
   });
 
   return (
-    <Stage sceneRef={ref} length={2.4} label="مدخل الكهف" className="bg-bg" stageClassName="grid place-items-center">
-      <div className="cv-out absolute inset-x-0 top-[22svh] text-center">
-        <Logo className="mx-auto h-[13svh] w-auto" arch="var(--accent)" />
-        <h1 className="mt-8 text-[clamp(2.6rem,7vw,6.5rem)] leading-tight font-semibold">كهف الإبداع.</h1>
-        <p className="mt-3 text-mute">مرّر للدخول</p>
+    <Stage sceneRef={ref} length={2.4} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
+      <div className="cv-out absolute inset-x-0 top-[17svh] px-6 text-center">
+        <Logo className="mx-auto h-[12svh] w-auto" arch="var(--accent)" />
+        <h1 className="say mt-6">كهف الإبداع.</h1>
+        <p className="info mt-1 text-mute">مرّر للدخول</p>
       </div>
-      <div className="cv-mouth absolute inset-0 bg-[#0b0a09]" style={{ clipPath: "inset(70% 40% 0% 40% round 999px 999px 0px 0px)" }} />
-      <p className="cv-in absolute text-[clamp(2.6rem,8vw,7rem)] font-semibold text-[#f3f1ec] opacity-0">ادخل.</p>
+      <Mouth className="cv-mouth bottom-0" color={CAVE.bg} />
+      <p className="cv-in say absolute top-[38svh] text-[#e7e3de] opacity-0">ادخل.</p>
     </Stage>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* 2 · Inside. A quick word on who we are, then straight to the work. */
+/* 2 · Inside. Who we are, in three sentences, then the work. */
 const pillars = [
-  { title: "استراتيجية العلامة", text: "نحدد أين تقف علامتك، ولماذا يختارها الناس دون غيرها." },
-  { title: "إدارة العلامة", text: "نرافقها بعد الإطلاق: أنظمة، وحوكمة، واتساق في كل نقطة تواصل." },
-  { title: "تصميم العلامة", text: "نصنع الاسم والهوية والتجربة التي تجعلها تُعرف من أول نظرة." },
+  { title: "نضع الاستراتيجية.", text: "نحدد أين تقف علامتك، ولماذا يختارها الناس دون غيرها." },
+  { title: "ندير العلامة.", text: "نرافقها بعد الإطلاق: أنظمة، وحوكمة، واتساق في كل نقطة تواصل." },
+  { title: "نصمّم الأثر.", text: "الاسم والهوية والتجربة التي تجعلها تُعرف من أول نظرة." },
 ];
 
 export function Inside() {
   return (
-    <section data-tone="dark" className="relative overflow-hidden bg-[#0b0a09] px-6 pt-32 pb-28 text-[#f3f1ec] md:pt-44 md:pb-36">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[70svh] bg-[radial-gradient(50%_60%_at_50%_0%,rgba(233,190,120,.16),transparent_70%)]" aria-hidden="true" />
-      <div className="relative mx-auto max-w-6xl text-center">
-        <p className="text-[clamp(2.4rem,7vw,6.5rem)] leading-tight font-semibold" data-reveal>
-          هنا تولد العلامات.
-        </p>
-        <p className="mx-auto mt-6 max-w-2xl text-[clamp(1.1rem,1.7vw,1.4rem)] leading-9 text-[#cfc9be]" data-reveal data-delay="0.12">
-          توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها. نعمل مع الجهات التي تريد أن تكون الأولى في مكانها، لا واحدة من كثيرين.
-        </p>
-      </div>
-      <div className="relative mx-auto mt-20 grid max-w-6xl gap-3 md:grid-cols-3">
-        {pillars.map((p, i) => (
-          <div key={p.title} className="rounded-[28px] bg-[#161513] p-8 text-right md:p-10" data-reveal data-delay={i * 0.08}>
-            <p className="text-sm text-[#a8a39a]">{(i + 1).toLocaleString("ar-SA")}</p>
-            <p className="mt-3 text-[clamp(1.5rem,2.4vw,2.1rem)] font-semibold">{p.title}</p>
-            <p className="mt-3 leading-8 text-[#a8a39a]">{p.text}</p>
-          </div>
+    <section data-tone="dark" className="cave overflow-hidden px-6 pt-32 pb-24 md:px-[8vw] md:pt-44 md:pb-32">
+      <p className="say" data-reveal>
+        هنا تولد العلامات.
+      </p>
+      <p className="info cave-mute mt-6 max-w-2xl" data-reveal>
+        توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها، للجهات التي تريد أن تكون الأولى في مكانها، لا واحدة من كثيرين.
+      </p>
+      <ul className="mt-20 grid gap-12 md:mt-28 md:grid-cols-3 md:gap-10">
+        {pillars.map((p) => (
+          <li key={p.title} data-reveal>
+            <p className="say-sm">{p.title}</p>
+            <p className="info cave-mute mt-2">{p.text}</p>
+          </li>
         ))}
-      </div>
-      <div className="relative mt-20 text-center">
-        <a href="#treasures" className="text-[#7cc4a6] hover:underline">
-          شاهد أعمالنا ↓
-        </a>
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 bottom-8 text-center opacity-60">
-        <Inscription text="هنا تولد العلامات توسم كهف الابداع" repeat={3} className="!text-[#f3f1ec]/25 ![text-shadow:0_-1px_0_rgba(0,0,0,.8),0_1px_0_rgba(255,255,255,.06)]" />
+      </ul>
+      {/* The one engraving on this page, carved low on the cave wall */}
+      <div className="pointer-events-none mt-28 overflow-hidden">
+        <Inscription text="هنا تولد العلامات" className="!text-[4rem] !leading-none !text-[#e7e3de]/[.08] ![text-shadow:0_-1px_0_rgba(0,0,0,.7),0_1px_0_rgba(255,255,255,.05)]" />
       </div>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* 3 · A treasure in the dark: one project per screen, lit like a torch finds it. */
-export function Treasure({ href, src, sector, name, line }: { href: string; src: string; sector: string; name: string; line: string }) {
-  const ref = useSceneRef();
-  useScene(ref, (el) => {
-    gsap.fromTo(
-      el.querySelector(".tr-light"),
-      { filter: "brightness(0.25)", scale: 1.06 },
-      { filter: "brightness(1)", scale: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 85%", end: "center 55%", scrub: true } },
-    );
-  });
+/* 3 · One work per screen: its image, its trait in large Naskh, one quiet line. */
+export type WorkProps = {
+  href: string;
+  src: string;
+  trait: string;
+  name: string;
+  sector: string;
+  line: string;
+  shape: "tall" | "wide";
+  side: "start" | "end";
+};
+
+export function Work({ href, src, trait, name, sector, line, shape, side }: WorkProps) {
+  const frame = shape === "wide" ? "aspect-[16/9] w-full md:w-[64vw]" : "aspect-[3/4] w-full md:w-[34vw]";
   return (
-    <section ref={ref} data-tone="dark" className="relative bg-[#0b0a09] px-6 pt-24 pb-28 text-center text-[#f3f1ec] md:pt-32 md:pb-36">
-      <p className="text-sm text-[#a8a39a]" data-reveal>
-        {sector}
-      </p>
-      <h2 className="mt-3 text-[clamp(2.8rem,8vw,7.5rem)] leading-[1.15] font-semibold" data-reveal>
-        {name}
-      </h2>
-      <p className="mx-auto mt-3 max-w-xl text-[clamp(1.1rem,1.8vw,1.5rem)] text-[#cfc9be]" data-reveal data-delay="0.1">
-        {line}
-      </p>
-      <Link href={href} className="mt-6 inline-block text-[1.05rem] text-[#7cc4a6] hover:underline" data-reveal data-delay="0.15">
-        ادخل المشروع ←
-      </Link>
-      <Link href={href} className="tr-light relative mx-auto mt-12 block aspect-[4/5] w-full max-w-[min(92vw,62svh)] md:aspect-[5/4] md:max-w-[min(80vw,110svh)]" aria-label={`${name} — ${line}`}>
-        <Image src={src} alt="" fill sizes="(min-width:768px) 80vw, 92vw" className="object-cover [mask-image:radial-gradient(80%_75%_at_50%_45%,black_45%,transparent_95%)]" />
+    <section data-tone="dark" className="cave px-6 py-20 md:px-[8vw] md:py-28">
+      {/* A wide image takes the full line and the words sit under it; a tall one sits beside them. */}
+      <div
+        className={`flex flex-col gap-8 md:gap-14 ${
+          shape === "wide" ? (side === "end" ? "md:items-end" : "md:items-start") : `md:items-end ${side === "end" ? "md:flex-row-reverse" : "md:flex-row"}`
+        }`}
+      >
+        <Link href={href} className={`group block shrink-0 ${frame}`} aria-label={`${name} — ${line}`} data-reveal>
+          <div className="relative h-full w-full overflow-hidden">
+            <Image src={src} alt="" fill sizes="(min-width:768px) 64vw, 92vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.02]" />
+          </div>
+        </Link>
+        <div data-reveal>
+          <p className="trait text-[#e7e3de]/90">{trait}</p>
+          <p className="info mt-3">
+            <Link href={href} className="cave-link">
+              {name}
+            </Link>
+            <span className="cave-mute"> · {sector}</span>
+          </p>
+          <p className="info cave-mute mt-1 max-w-sm">{line}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** The cave holds more. */
+export function More() {
+  return (
+    <section data-tone="dark" className="cave px-6 pt-8 pb-32 md:px-[8vw] md:pb-44">
+      <Link href="/work" className="say cave-link" data-reveal>
+        وفي الكهف أكثر.
       </Link>
     </section>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* 4 · Back out into the light: the daylight in the cave mouth grows until it is all there is. */
+/* 4 · What we make: the one emerald field on the page. Six names, nothing else. */
+export function Crafts({ items }: { items: { slug: string; name: string; line: string }[] }) {
+  return (
+    <section id="programs" data-tone="dark" className="scroll-mt-16 bg-[#0e4b3b] px-6 py-28 text-[#e7e3de] md:px-[8vw] md:py-40">
+      <p className="info text-[#e7e3de]/70">ماذا نصنع</p>
+      <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
+        {items.map((s) => (
+          <li key={s.slug} data-reveal>
+            <Link href={`/services/${s.slug}`} className="group block py-4">
+              <span className="say-sm block group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.4em]">{s.name}</span>
+              <span className="info block text-[#e7e3de]/70">{s.line}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* 5 · Back out into the light. */
 export function Exit() {
   const ref = useSceneRef();
   useScene(ref, (el) => {
-    const opening = () => {
-      const w = el.clientWidth, h = window.innerHeight;
-      const mw = Math.min(w * (w < 700 ? 0.46 : 0.18), h * 0.28);
-      const mh = h * 0.42;
-      const side = (w - mw) / 2;
-      const top = (h - mh) / 2;
-      return `inset(${top}px ${side}px ${top}px ${side}px round ${mw / 2}px ${mw / 2}px 0px 0px)`;
-    };
+    const light = el.querySelector<HTMLElement>(".ex-light")!;
+    const cover = () => (Math.hypot(window.innerWidth, window.innerHeight) * 2.2) / light.offsetWidth;
     const tl = scrub(el, 0.4);
     tl.eventCallback("onUpdate", () => setTone(tl.progress() < 0.6));
-    tl
-      .fromTo(".ex-light", { clipPath: opening }, { clipPath: "inset(0px 0px 0px 0px round 0px 0px 0px 0px)", duration: 1, ease: "power2.in" }, 0)
-      .to(".ex-q", { opacity: 0, duration: 0.3 }, 0.35)
-      .fromTo(".ex-cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.25 }, 0.75);
+    tl.fromTo(light, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
+      .to(".ex-q", { opacity: 0, duration: 0.25 }, 0.3)
+      .fromTo(".ex-cta", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
   });
   return (
-    <Stage sceneRef={ref} length={2.2} label="الخروج إلى النور" className="bg-[#0b0a09]" stageClassName="grid place-items-center">
-      <p className="ex-q absolute top-[16svh] w-full text-center text-[clamp(2.2rem,6vw,5.5rem)] font-semibold text-[#f3f1ec]">عندك فكرة؟</p>
-      <div className="ex-light absolute inset-0 bg-bg" style={{ clipPath: "inset(29% 41% 29% 41% round 999px 999px 0px 0px)" }} />
-      <div className="ex-cta relative px-6 text-center text-ink opacity-0">
-        <p className="text-[clamp(2.4rem,7vw,6rem)] leading-tight font-semibold">لنُخرجها إلى النور.</p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link href="/contact" className="btn">
-            ابدأ مشروعك
-          </Link>
-          <Link href="/work" className="btn btn-ghost">
-            كل الأعمال
-          </Link>
+    <Stage sceneRef={ref} length={2.2} label="الخروج إلى النور" className="bg-[#1e1e1c]" stageClassName="flex flex-col items-center">
+      <p className="ex-q say absolute top-[14svh] w-full text-center text-[#e7e3de]">عندك فكرة؟</p>
+      <Mouth className="ex-light bottom-[18svh]" color="var(--bg)" />
+      <div className="ex-cta absolute inset-0 grid place-items-center px-6 text-center text-ink opacity-0">
+        <div>
+          <p className="say">لنُخرجها إلى النور.</p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link href="/contact" className="btn !bg-[#0e4b3b] !text-[#e7e3de]">
+              ابدأ مشروعك
+            </Link>
+            <Link href="/work" className="btn btn-ghost">
+              كل الأعمال
+            </Link>
+          </div>
         </div>
       </div>
     </Stage>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* What we make, inside the cave: six chapters, big words, nothing else. */
-export function Crafts({ items }: { items: { slug: string; name: string; line: string }[] }) {
-  return (
-    <section id="programs" data-tone="dark" className="scroll-mt-16 bg-[#0b0a09] px-6 py-28 text-[#f3f1ec] md:py-40">
-      <div className="mx-auto max-w-6xl">
-        <h2 className="text-center text-[clamp(2.4rem,6vw,5.5rem)] leading-tight font-semibold" data-reveal>
-          ماذا نصنع في الكهف.
-        </h2>
-        <div className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((s) => (
-            <Link key={s.slug} href={`/services/${s.slug}`} className="group rounded-[28px] bg-[#161513] p-8 transition-colors hover:bg-[#1d1b18] md:p-10" data-reveal>
-              <p className="text-[clamp(1.8rem,3vw,2.6rem)] font-semibold">{s.name}</p>
-              <p className="mt-2 text-[#a8a39a]">{s.line}</p>
-              <p className="mt-10 text-[#7cc4a6] group-hover:underline">اعرف أكثر ←</p>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* All the other work, as a quiet row of lit niches. */
-export function Niches({ items }: { items: { href: string; src: string; name: string }[] }) {
-  return (
-    <section data-tone="dark" className="bg-[#0b0a09] px-6 pb-28 text-[#f3f1ec] md:pb-40">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4">
-        {items.map((it) => (
-          <Link key={it.href} href={it.href} className="group block" data-reveal>
-            <div className="arch relative aspect-[3/4] overflow-hidden bg-[#161513]">
-              <Image src={it.src} alt="" fill sizes="(min-width:768px) 24vw, 46vw" className="object-cover opacity-80 transition duration-700 group-hover:scale-[1.04] group-hover:opacity-100" />
-            </div>
-            <p className="mt-4 text-center text-lg">{it.name}</p>
-          </Link>
-        ))}
-      </div>
-    </section>
   );
 }

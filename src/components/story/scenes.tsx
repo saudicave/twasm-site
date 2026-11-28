@@ -377,38 +377,45 @@ export function Slats({ images, captions, title, count = 9 }: { images: string[]
 /* ------------------------------------------------------------------ */
 export type Chapter = { n: string; title: string; text?: string; shots: { src: string; caption?: string }[] };
 
-const layouts = [
-  ["md:col-span-7", "md:col-span-4 md:col-start-9 md:mt-40", "md:col-span-5 md:col-start-4 md:mt-12", "md:col-span-4 md:col-start-9 md:mt-40"],
-  ["md:col-span-5 md:col-start-8", "md:col-span-6 md:col-start-1 md:mt-32", "md:col-span-4 md:col-start-8 md:mt-12", "md:col-span-5 md:col-start-2 md:mt-28"],
+// After the first full-screen image, the rest sit in uneven sizes, large to small.
+const spans = [
+  "md:col-span-7",
+  "md:col-span-5 md:mt-40",
+  "md:col-span-3 md:col-start-2 md:mt-10",
+  "md:col-span-6 md:col-start-6",
+  "md:col-span-5 md:col-start-1 md:mt-24",
+  "md:col-span-4 md:col-start-8",
 ];
 
 export function Gallery({ chapters, alt }: { chapters: Chapter[]; alt: string }) {
   return (
-    <div className="wrap pb-24 md:pb-40">
-      {chapters.map((c, ci) => (
-        <section key={c.n} aria-label={c.title} className="border-t border-current/15 pt-10 pb-20 md:pb-32">
-          <div className="mb-12 grid gap-4 md:grid-cols-[1fr_2fr]">
-            <p className="eyebrow opacity-70">{c.n}</p>
-            <div>
-              <h3 className="h2 font-world">{c.title}</h3>
-              {c.text && <p className="lead mt-4 max-w-xl opacity-80">{c.text}</p>}
+    <div className="pb-24 md:pb-40">
+      {chapters.map((c) => {
+        const [first, ...rest] = c.shots;
+        return (
+          <section key={c.n} aria-label={c.title} className="pt-16 md:pt-24">
+            <div className="px-6 pb-12 md:px-[8vw] md:pb-16">
+              <h3 className="say-sm font-world max-w-3xl" data-reveal>{c.title}</h3>
+              {c.text && <p className="info mt-3 max-w-xl opacity-75" data-reveal>{c.text}</p>}
             </div>
-          </div>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-6">
-            {c.shots.map((s, i) => {
-              const l = layouts[ci % layouts.length];
-              return (
-                <figure key={s.src} className={l[i % l.length]}>
-                  <div className="frame aspect-[4/5]" data-clip>
-                    <Image src={s.src} alt={s.caption ? `${alt}: ${s.caption}` : alt} fill sizes="(min-width:768px) 50vw, 92vw" />
+            {first && (
+              <figure className="relative h-[100svh] min-h-[480px] w-full overflow-hidden">
+                <Image src={first.src} alt={first.caption ? `${alt}: ${first.caption}` : alt} fill sizes="100vw" className="object-cover" />
+              </figure>
+            )}
+            <div className="grid grid-cols-1 gap-10 px-6 pt-16 md:grid-cols-12 md:gap-6 md:px-[8vw] md:pt-24">
+              {rest.map((sh, i) => (
+                <figure key={sh.src} className={spans[i % spans.length]} data-reveal>
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <Image src={sh.src} alt={sh.caption ? `${alt}: ${sh.caption}` : alt} fill sizes="(min-width:768px) 50vw, 92vw" className="object-cover" />
                   </div>
-                  {s.caption && <figcaption className="mt-3 text-sm opacity-70">{s.caption}</figcaption>}
+                  {sh.caption && <figcaption className="info mt-3 opacity-70">{sh.caption}</figcaption>}
                 </figure>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

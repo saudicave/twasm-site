@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Inscription } from "@/components/Inscription";
 import { journal, projects, img } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -34,9 +33,6 @@ export default async function Article({ params }: PageProps<"/journal/[slug]">) 
         <h1 className="rise statement mx-auto mt-5 max-w-[18ch]" style={{ ["--d" as string]: "0.08s" }}>
           {j.title}
         </h1>
-        <div className="rise mx-auto mt-8 max-w-full overflow-hidden" style={{ ["--d" as string]: "0.16s" }}>
-          <Inscription text={j.title} className="text-lg" />
-        </div>
       </header>
 
       {/* Cover: the cave arch opens onto the work */}
