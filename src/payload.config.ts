@@ -12,6 +12,7 @@ import { Media, Files } from "./cms/collections/Media";
 import { Projects, Services, Articles, Graduation } from "./cms/collections/Content";
 import { Courses, Books, Lessons, Plans, Products, Orders } from "./cms/collections/Commerce";
 import { Settings } from "./cms/globals/Settings";
+import { Inquiries } from "./cms/collections/Inquiries";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,7 +25,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
   },
   i18n: { supportedLanguages: { ar }, fallbackLanguage: "ar" },
-  collections: [Projects, Services, Articles, Graduation, Media, Courses, Lessons, Books, Plans, Products, Files, Orders, Members, Users],
+  collections: [Projects, Services, Articles, Graduation, Media, Courses, Lessons, Books, Plans, Products, Files, Orders, Members, Users, Inquiries],
   globals: [Settings],
   // Keep public API responses bounded.
   maxDepth: 3,

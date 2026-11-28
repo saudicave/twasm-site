@@ -13,8 +13,6 @@ import { useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { Inscription } from "@/components/Inscription";
 import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
-import { Dust } from "./Light";
-export { Torch } from "./Light";
 
 const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
 
@@ -64,73 +62,28 @@ export function HeaderTone() {
   return null;
 }
 
-/* 1 · Outside, in daylight. The mouth of the cave is a tunnel of three arches.
-   Walking in, each arch passes you at its own pace (the nearest first), the daylight
-   is left behind, and a shaft of light with floating dust takes its place. */
-const tunnel = [
-  { cls: "cv-a1", w: 1, color: "#3b3732", at: 0.62, depth: 10 }, // the rock rim, lit by day
-  { cls: "cv-a2", w: 0.74, color: "#282623", at: 0.8, depth: 22 },
-  { cls: "cv-a3", w: 0.5, color: "#151413", at: 0.98, depth: 38 }, // the dark inside
-];
-
+/* 1 · Outside, in daylight. The mouth of the cave grows and swallows you. */
 export function Entrance() {
   const ref = useSceneRef();
   useScene(ref, (el) => {
-    const arches = tunnel.map((a) => el.querySelector<HTMLElement>(`.${a.cls}`)!);
-    const dust = el.querySelector<HTMLElement>(".cv-dust")!;
-    // Each arch grows until it covers the screen, at its own moment.
-    const cover = (node: HTMLElement) => (Math.hypot(innerWidth, innerHeight) * 2.3) / node.offsetWidth;
-    const tl = scrub(el, 0.5);
-    tl.eventCallback("onUpdate", () => setTone(tl.progress() > 0.86));
-    tl.to(".cv-out", { opacity: 0, y: -60, filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, 0.04);
-    arches.forEach((node, i) => {
-      tl.fromTo(node, { scale: 1 }, { scale: () => cover(node), duration: tunnel[i].at, ease: "power3.in" }, 0);
-    });
-    tl.fromTo(".cv-beam", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power1.out" }, 0.72)
-      .fromTo(dust, { "--dust": 0 }, { "--dust": 1, duration: 0.2 }, 0.74)
-      .fromTo(".cv-in", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.1 }, 0.88)
-      .fromTo(".cv-carve", { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.9);
-
-    // Outside, the arches answer the pointer with a little depth: the deeper one moves more.
-    if (matchMedia("(hover: hover)").matches) {
-      const movers = arches.map((node) => gsap.quickTo(node, "x", { duration: 1.2, ease: "power3.out" }));
-      const onMove = (e: PointerEvent) => {
-        const k = (e.clientX / innerWidth - 0.5) * (1 - Math.min(1, tl.progress() * 3));
-        movers.forEach((m, i) => m(k * tunnel[i].depth));
-      };
-      addEventListener("pointermove", onMove, { passive: true });
-      return () => removeEventListener("pointermove", onMove);
-    }
+    const mouth = el.querySelector<HTMLElement>(".cv-mouth")!;
+    const cover = () => (Math.hypot(window.innerWidth, window.innerHeight) * 2.2) / mouth.offsetWidth;
+    const tl = scrub(el, 0.4);
+    tl.eventCallback("onUpdate", () => setTone(tl.progress() > 0.62));
+    tl.fromTo(mouth, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
+      .to(".cv-out", { opacity: 0, y: -40, duration: 0.4 }, 0.08)
+      .fromTo(".cv-in", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.9);
   });
 
   return (
-    <Stage sceneRef={ref} length={3.2} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
-      <div className="cv-out absolute inset-x-0 top-[15svh] z-10 px-6 text-center">
-        <Logo className="mx-auto h-[11svh] w-auto" arch="var(--accent)" />
+    <Stage sceneRef={ref} length={2.4} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
+      <div className="cv-out absolute inset-x-0 top-[17svh] px-6 text-center">
+        <Logo className="mx-auto h-[12svh] w-auto" arch="var(--accent)" />
         <h1 className="say mt-6">كهف الإبداع.</h1>
         <p className="info mt-1 text-mute">مرّر للدخول</p>
       </div>
-      {tunnel.map((a) => (
-        <div
-          key={a.cls}
-          className={`${a.cls} absolute bottom-0 aspect-[2/3] will-change-transform`}
-          style={{ width: `calc(max(min(24vw, 34svh), min(56vw, 30svh)) * ${a.w})`, background: a.color, borderRadius: "999px 999px 0 0", transformOrigin: "50% 100%" }}
-          aria-hidden="true"
-        />
-      ))}
-      {/* Once inside: the light from the entrance behind you, and the dust floating in it */}
-      <div
-        className="cv-beam pointer-events-none absolute inset-0 opacity-0"
-        aria-hidden="true"
-        style={{ background: "linear-gradient(180deg, rgba(255,226,186,.16), rgba(255,226,186,.04) 55%, transparent 80%)", clipPath: "polygon(42% 0, 58% 0, 86% 100%, 14% 100%)" }}
-      />
-      <Dust className="cv-dust absolute inset-0 h-full w-full" />
-      <div className="absolute inset-x-0 top-[34svh] text-center">
-        <p className="cv-in say text-[#e7e3de] opacity-0">ادخل.</p>
-        <div className="cv-carve mx-auto mt-10 max-w-3xl px-6 opacity-0">
-          <Inscription text="هنا تولد العلامات" className="!text-[2.4rem] !leading-none !text-[#e7e3de]/[.1] ![text-shadow:0_-1px_0_rgba(0,0,0,.7),0_1px_0_rgba(255,255,255,.05)]" />
-        </div>
-      </div>
+      <Mouth className="cv-mouth bottom-0" color={CAVE.bg} />
+      <p className="cv-in say absolute top-[38svh] text-[#e7e3de] opacity-0">ادخل.</p>
     </Stage>
   );
 }

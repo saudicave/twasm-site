@@ -13,7 +13,8 @@ export const metadata: Metadata = {
 const live = !process.env.PAGES_BASE_PATH; // sign-in and payments exist only on the server-hosted site
 const topicMarks: MarkName[] = ["root", "trace", "arch", "flow"];
 const n = (x: number) => x.toLocaleString("ar-SA", { maximumFractionDigits: 2 });
-const accessLabel = (a: string, price: number) => (a === "free" ? "مجانية" : a === "purchase" ? `${n(price)} ر.س` : "ضمن الاشتراك");
+// Value before price: the card says how the course is open, the price waits for its own page.
+const accessLabel = (a: string) => (a === "free" ? "مجانية" : a === "purchase" ? "دورة مستقلة" : "ضمن الاشتراك");
 
 export default async function Academy() {
   const { books, lessons, courses } = await getAcademy();
@@ -74,7 +75,7 @@ export default async function Academy() {
                 <Link href={`/academy/courses/${c.slug}`} className="group block">
                   <Plate src={c.cover} name={c.title} ratio="aspect-[3/4]" tone="cave" arch sizes="(min-width:1024px) 28vw, (min-width:640px) 45vw, 92vw" />
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <span className={`chip ${c.access === "free" ? "chip-accent" : ""}`}>{accessLabel(c.access, c.price)}</span>
+                    <span className={`chip ${c.access === "free" ? "chip-accent" : ""}`}>{accessLabel(c.access)}</span>
                     {c.level && <span className="chip">{c.level}</span>}
                   </div>
                   <p className="mt-3 text-[1.4rem] leading-snug font-medium">{c.title}</p>

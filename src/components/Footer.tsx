@@ -1,27 +1,58 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
+import { FooterInvite } from "./FooterInvite";
+import { getSettings } from "@/lib/cms";
 
-export function Footer() {
+const live = !process.env.NEXT_PUBLIC_BASE_PATH; // academy accounts and the store exist only on the server-hosted site
+
+/**
+ * The end of every page: no sales pitch, one quiet line and the way in.
+ * Then the house in three short columns.
+ */
+export async function Footer() {
+  const { email, instagram } = await getSettings();
+  const col = "flex flex-col gap-2 text-[0.95rem] text-mute";
+  const a = "w-fit transition-colors hover:text-ink";
   return (
     <footer id="contact" className="bg-bg text-ink">
-      <div className="wrap border-t border-line py-14 md:py-16">
-        <div className="flex flex-col items-start justify-between gap-10 md:flex-row md:items-center">
-          <div className="flex items-center gap-4">
-            <Logo className="h-12 w-auto" arch="var(--accent)" />
-            <span className="text-sm text-mute">وكالة إبداعية سعودية</span>
-          </div>
-          <nav aria-label="روابط التذييل" className="flex flex-wrap gap-x-8 gap-y-3 text-[0.95rem] text-mute">
-            <Link className="hover:text-ink" href="/work">الأعمال</Link>
-            <Link className="hover:text-ink" href="/#programs">الخدمات</Link>
-            <Link className="hover:text-ink" href="/journal">تفكير</Link>
-            <Link className="hover:text-ink" href="/academy">الأكاديمية</Link>
-            {!process.env.NEXT_PUBLIC_BASE_PATH && <Link className="hover:text-ink" href="/store">المتجر</Link>}
-            <Link className="hover:text-ink" href="/lab">المختبر</Link>
-            <Link className="hover:text-ink" href="/about">عن توسّم</Link>
-            <Link className="hover:text-ink" href="/contact">تواصل</Link>
-          </nav>
+      <FooterInvite />
+
+      <div className="wrap grid gap-12 border-t border-line py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div>
+          <Logo className="h-12 w-auto" arch="var(--accent)" />
+          <p className="mt-4 max-w-xs text-[0.95rem] leading-7 text-mute">بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها.</p>
         </div>
-        <p className="mt-10 border-t border-line pt-6 text-xs text-mute">© 2026 توسّم. جميع الحقوق محفوظة.</p>
+        <nav aria-label="الاستوديو" className={col}>
+          <Link className={a} href="/work">الأعمال</Link>
+          <Link className={a} href="/#programs">الخدمات</Link>
+          <Link className={a} href="/journal">تفكير</Link>
+          <Link className={a} href="/lab">المختبر</Link>
+          <Link className={a} href="/about">عن توسّم</Link>
+        </nav>
+        <nav aria-label="الأكاديمية والمتجر" className={col}>
+          <Link className={a} href="/academy">الأكاديمية</Link>
+          {live && <Link className={a} href="/store">المتجر</Link>}
+          {live && <Link className={a} href="/account">حسابي</Link>}
+        </nav>
+        <div className={col}>
+          {email && (
+            <a className={a} href={`mailto:${email}`}>
+              <bdi>{email}</bdi>
+            </a>
+          )}
+          {instagram && (
+            <a className={a} href={instagram} target="_blank" rel="noopener noreferrer">
+              إنستغرام
+            </a>
+          )}
+          <Link className={a} href="/contact">تواصل</Link>
+        </div>
+      </div>
+
+      <div className="wrap flex items-center justify-between border-t border-line py-6 text-xs text-mute">
+        <p>© ٢٠٢٦ توسّم</p>
+        <ThemeToggle />
       </div>
     </footer>
   );

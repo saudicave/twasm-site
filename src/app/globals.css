@@ -303,15 +303,16 @@ a:hover .carved-hover {
 
 
 /* Above-the-fold entrance: pure CSS, so the first screen never waits on JS. */
+/* Page titles are present from the first frame: a short settle, never a wait on an empty page. */
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: 0.45;
+    transform: translateY(8px);
   }
 }
 .rise {
-  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: var(--d, 0s);
+  animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0s) * 0.5);
 }
 @media (prefers-reduced-motion: reduce) {
   .rise {

@@ -1,41 +1,45 @@
 import type { Metadata } from "next";
 import { ContactForm } from "./ContactForm";
-import { site } from "@/lib/projects";
+import { getSettings } from "@/lib/cms";
 
-export const metadata: Metadata = { title: "تواصل", description: "احكِ لنا عن مشروعك، ونرجع لك بخطة واضحة." };
+export const metadata: Metadata = { title: "تواصل", description: "نختار عددًا محدودًا من المشاريع كل عام. حدّثنا عن مشروعك." };
 
-const after = ["نقرأ ملخّصك ونرد خلال يومي عمل.", "جلسة تعارف قصيرة لنفهم المشروع.", "عرض واضح: النطاق، والمدة، والتكلفة."];
-
-export default function Contact() {
+export default async function Contact() {
+  const { email, instagram, whatsapp } = await getSettings();
+  const wa = whatsapp.replace(/[^\d]/g, "");
   return (
-    <div className="wrap grid gap-16 pt-28 pb-24 md:grid-cols-12 md:gap-6 md:pt-36 md:pb-32">
-      <div className="md:col-span-5">
-        <p className="rise small-label">تواصل</p>
-        <h1 className="rise statement mt-4" style={{ ["--d" as string]: "0.08s" }}>
-          لنبدأ من
-          <br />
-          السؤال الصحيح.
-        </h1>
-        <ol className="mt-12 space-y-5">
-          {after.map((a, i) => (
-            <li key={a} className="flex gap-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-sm">{(i + 1).toLocaleString("ar-SA")}</span>
-              <span className="pt-1 leading-7 text-mute">{a}</span>
-            </li>
-          ))}
-        </ol>
-        {site.email && (
-          <p className="mt-12 text-sm text-mute">
-            أو راسلنا مباشرة:{" "}
-            <a className="latin text-ink underline underline-offset-4" href={`mailto:${site.email}`}>
-              {site.email}
+    <div className="px-6 pt-36 pb-28 md:px-[8vw] md:pt-44 md:pb-36">
+      <h1 className="say rise max-w-[14ch]">لنبدأ من السؤال الصحيح.</h1>
+      <p className="info rise mt-5 max-w-xl text-mute" style={{ ["--d" as string]: "0.06s" }}>
+        نختار عددًا محدودًا من المشاريع كل عام، لنمنح كل علامة ما تستحقه من وقت. نقرأ كل رسالة بعناية، ونرد خلال يومي عمل.
+      </p>
+
+      {(email || instagram || wa) && (
+        <div className="mt-16 flex flex-col gap-3 md:mt-20">
+          {email && (
+            <a href={`mailto:${email}`} className="say-md w-fit underline decoration-1 underline-offset-[0.35em] hover:decoration-2">
+              <bdi>{email}</bdi>
             </a>
+          )}
+          <p className="info flex flex-wrap gap-x-8 text-mute">
+            {wa && (
+              <a className="hover:text-ink" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">
+                واتساب
+              </a>
+            )}
+            {instagram && (
+              <a className="hover:text-ink" href={instagram} target="_blank" rel="noopener noreferrer">
+                إنستغرام
+              </a>
+            )}
           </p>
-        )}
-      </div>
-      <div className="rounded-[24px] bg-soft p-6 md:col-span-7 md:p-10">
-        <ContactForm />
-      </div>
+        </div>
+      )}
+
+      <section className="mt-24 grid gap-10 border-t border-line pt-16 md:mt-32 md:grid-cols-[1fr_2fr] md:gap-20">
+        <h2 className="say-sm">أو اكتب لنا هنا.</h2>
+        <ContactForm email={email} />
+      </section>
     </div>
   );
 }

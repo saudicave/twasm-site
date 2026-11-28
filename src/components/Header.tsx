@@ -5,51 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
-// The store and accounts need the server; the static (GitHub Pages) copy hides them.
-const live = !process.env.NEXT_PUBLIC_BASE_PATH;
-
+// The studio's own navigation stays short and quiet. The academy and store are
+// separate worlds reached from the footer, the way a house keeps its shop apart.
 const links = [
   { href: "/work", label: "الأعمال", match: "/work" },
   { href: "/#programs", label: "الخدمات", match: "/services" },
   { href: "/journal", label: "تفكير", match: "/journal" },
-  { href: "/academy", label: "الأكاديمية", match: "/academy" },
-  ...(live ? [{ href: "/store", label: "المتجر", match: "/store" }] : []),
   { href: "/about", label: "عن توسّم", match: "/about" },
 ];
-
-/** Light is the default; the choice is remembered. */
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
-  const toggle = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("twasm-theme", next ? "dark" : "light");
-    } catch {}
-  };
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={dark ? "الوضع الفاتح" : "الوضع الداكن"}
-      aria-pressed={dark}
-      className="grid h-10 w-10 place-items-center rounded-full transition-colors hover:bg-soft"
-    >
-      {dark ? (
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-      ) : (
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-        </svg>
-      )}
-    </button>
-  );
-}
 
 export function Header() {
   const pathname = usePathname();
@@ -77,17 +40,12 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <ThemeToggle />
-            {live && (
-              <Link href="/account" aria-label="حسابي" className="grid h-10 w-10 place-items-center opacity-80 transition-opacity hover:opacity-100">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-                </svg>
-              </Link>
-            )}
-            <Link href="/contact" className="btn hidden !min-h-10 !px-5 text-sm md:inline-flex">
-              ابدأ مشروعك
+            <Link
+              href="/contact"
+              className="hidden text-[0.95rem] underline decoration-1 underline-offset-[0.5em] opacity-90 transition-opacity hover:opacity-100 md:inline"
+              aria-current={pathname.startsWith("/contact") ? "page" : undefined}
+            >
+              تواصل
             </Link>
             <button
               type="button"
@@ -117,8 +75,8 @@ export function Header() {
               {l.label}
             </Link>
           ))}
-          <Link href="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="btn mt-8 justify-center">
-            ابدأ مشروعك
+          <Link href="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="border-b border-line py-5 text-2xl font-medium">
+            تواصل
           </Link>
         </nav>
       </div>

@@ -168,3 +168,12 @@ export const getProducts = cache(async () => {
   const { docs } = await payload.find({ collection: "products", where: { active: { equals: true } }, limit: 100, depth: 1, sort: "-createdAt" });
   return docs.map((p) => ({ id: p.id, slug: p.slug, title: p.title, summary: p.summary ?? "", price: p.price, kind: p.kind ?? "digital", cover: mediaUrl(p.cover) }));
 });
+
+/** Contact details from «إعدادات الموقع» in the admin; the built-in values on the static build. */
+export const getSettings = cache(async () => {
+  const { site } = await import("./projects");
+  const payload = await cms();
+  if (!payload) return { email: site.email, instagram: site.instagram, whatsapp: "" };
+  const s = await payload.findGlobal({ slug: "settings" }).catch(() => null);
+  return { email: s?.email || site.email, instagram: s?.instagram || site.instagram, whatsapp: s?.whatsapp || "" };
+});
