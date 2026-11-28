@@ -24,7 +24,7 @@ export default function Home() {
       <Entrance />
       <Inside />
       {works.map((p) => (
-        <Work key={p.slug} href={`/work/${p.slug}`} {...looks[p.slug]} trait={p.sima[0]} name={p.nameAr} sector={p.client} line={p.lead} />
+        <Work key={p.slug} href={`/work/${p.slug}`} {...looks[p.slug]} trait={p.sima[0]} name={p.nameAr} sector={p.client} line={p.lead} accent={p.palette[3]?.[0] ?? "#d7ccb8"} />
       ))}
       <More />
       <Crafts items={services} />

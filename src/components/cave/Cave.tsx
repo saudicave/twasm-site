@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Logo } from "@/components/Logo";
 import { Inscription } from "@/components/Inscription";
-import { Stage, scrub, useScene, useSceneRef } from "@/components/story/engine";
+import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
 
 const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
 
@@ -124,12 +124,31 @@ export type WorkProps = {
   line: string;
   shape: "tall" | "wide";
   side: "start" | "end";
+  accent: string; // the project's own colour, tinting the torch
 };
 
-export function Work({ href, src, trait, name, sector, line, shape, side }: WorkProps) {
+/* Register the animated custom properties so the browser can interpolate them smoothly. */
+if (typeof window !== "undefined" && "registerProperty" in CSS) {
+  for (const [name, initial] of [["--x", "54%"], ["--y", "50%"], ["--r", "62%"]] as const) {
+    try {
+      CSS.registerProperty({ name, syntax: "<percentage>", inherits: true, initialValue: initial });
+    } catch {}
+  }
+}
+
+export function Work({ href, src, trait, name, sector, line, shape, side, accent }: WorkProps) {
+  const ref = useSceneRef();
+  // A torch finds the work: the light travels across it as you walk past.
+  useScene(ref, (el) => {
+    gsap.fromTo(
+      el.querySelector(".torch"),
+      { "--x": "22%", "--y": "28%", "--r": "16%" },
+      { "--x": "54%", "--y": "50%", "--r": "62%", ease: "none", scrollTrigger: { trigger: el, start: "top 85%", end: "center 40%", scrub: true } },
+    );
+  });
   const frame = shape === "wide" ? "aspect-[16/9] w-full md:w-[64vw]" : "aspect-[3/4] w-full md:w-[34vw]";
   return (
-    <section data-tone="dark" className="cave px-6 py-20 md:px-[8vw] md:py-28">
+    <section ref={ref} data-tone="dark" className="cave px-6 py-20 md:px-[8vw] md:py-28">
       {/* A wide image takes the full line and the words sit under it; a tall one sits beside them. */}
       <div
         className={`flex flex-col gap-8 md:gap-14 ${
@@ -137,8 +156,20 @@ export function Work({ href, src, trait, name, sector, line, shape, side }: Work
         }`}
       >
         <Link href={href} className={`group block shrink-0 ${frame}`} aria-label={`${name} — ${line}`} data-reveal>
-          <div className="relative h-full w-full overflow-hidden">
-            <Image src={src} alt="" fill sizes="(min-width:768px) 64vw, 92vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.02]" />
+          <div className="torch relative h-full w-full overflow-hidden" style={{ ["--x" as string]: "54%", ["--y" as string]: "50%", ["--r" as string]: "62%" }}>
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="(min-width:768px) 64vw, 92vw"
+              className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.02] [mask-image:radial-gradient(var(--r)_calc(var(--r)*1.2)_at_var(--x)_var(--y),#000_45%,transparent_100%)]"
+            />
+            {/* The flame takes on the colour of the project */}
+            <div
+              className="pointer-events-none absolute inset-0 mix-blend-screen"
+              style={{ background: `radial-gradient(var(--r) calc(var(--r)*1.2) at var(--x) var(--y), ${accent}33, transparent 70%)` }}
+              aria-hidden="true"
+            />
           </div>
         </Link>
         <div data-reveal>
