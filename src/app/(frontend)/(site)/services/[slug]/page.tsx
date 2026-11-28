@@ -3,25 +3,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Mark } from "@/components/Marks";
-import { services, getService } from "@/lib/services";
-import { getProject, img } from "@/lib/projects";
+import { img } from "@/lib/projects";
+import { getServices, getProjects } from "@/lib/cms";
 
-export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+export async function generateStaticParams() {
+  return (await getServices()).map((s) => ({ slug: s.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/services/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = (await getServices()).find((x) => x.slug === slug);
   return s ? { title: `${s.name} — ${s.line}`, description: s.intro } : {};
 }
 
 /* A service chapter: no boxes. Large Naskh lines, quiet Plex text, the work in its own colour. */
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
   const { slug } = await params;
-  const s = getService(slug);
+  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  const s = services.find((x) => x.slug === slug);
   if (!s) notFound();
   const next = services[(services.indexOf(s) + 1) % services.length];
+  const getProject = (w: string) => projects.find((p) => p.slug === w);
 
   return (
     <article>
@@ -39,7 +41,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
           </p>
         </div>
         <div className="rise arch relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-soft md:w-[min(30vw,460px)]" style={{ ["--d" as string]: "0.2s" }}>
-          <Image src={img(s.cover[0], s.cover[1])} alt="" fill priority sizes="(min-width:768px) 30vw, 92vw" className="object-cover" />
+          <Image src={s.coverUrl ?? (s.cover ? img(s.cover[0], s.cover[1]) : img(s.work[0] ?? "mh", 1))} alt="" fill priority sizes="(min-width:768px) 30vw, 92vw" className="object-cover" />
         </div>
       </header>
 
@@ -79,14 +81,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       </section>
 
       {/* Work from this chapter, each in its own colour */}
-      {s.work.map((w, i) => {
+      {s.work.filter((w) => getProject(w)).map((w, i) => {
         const p = getProject(w)!;
         const light = p.ink === "light";
         return (
           <Link key={w} href={`/work/${w}`} className="group block" style={{ background: p.tone, color: light ? "#e7e3de" : "#1e1e1c" }}>
             <div className={`flex flex-col gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] md:py-28 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
               <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(30vw,460px)]">
-                <Image src={img(w, w === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 30vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" />
+                <Image src={p.cover ?? img(w, w === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 30vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" />
               </div>
               <div>
                 <p className="info opacity-70">من هذا الفصل</p>

@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { journal } from "@/lib/projects";
+import { getArticles } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "تفكير", description: "ما نتعلّمه ونحن نصنع." };
 
 const ar = (n: number) => n.toLocaleString("ar-SA");
 
 /* Each article introduces itself by its one sentence that matters, not by a thumbnail. */
-export default function JournalIndex() {
+export default async function JournalIndex() {
+  const journal = await getArticles();
   return (
     <>
       <header className="px-6 pt-32 pb-16 md:px-[8vw] md:pt-40 md:pb-24">

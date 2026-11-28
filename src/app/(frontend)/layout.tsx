@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Hanken_Grotesk, Noto_Naskh_Arabic, Noto_Sans_Old_North_Arabian } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { Motion } from "@/components/Motion";
 
 const plex = IBM_Plex_Sans_Arabic({

@@ -1,15 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { projects, img } from "@/lib/projects";
+import { img } from "@/lib/projects";
+import { getProjects } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "الأعمال", description: "كل مشروع عالم، وكل عالم بدأ بسِمة." };
 
-// Order keeps the two villas apart.
-const order = ["mh", "caracal", "jeddah-villa", "urwa", "wahed", "villa-27", "velide", "charbull"];
-
-export default function WorkIndex() {
-  const list = order.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
+// The order comes from the CMS (the "order" field), so the studio arranges this page.
+export default async function WorkIndex() {
+  const list = await getProjects();
   return (
     <>
       <header className="px-6 pt-32 pb-16 md:px-[8vw] md:pt-40 md:pb-24">
@@ -31,7 +30,7 @@ export default function WorkIndex() {
           >
             <div className={`flex min-h-[92svh] flex-col justify-center gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] ${flip ? "md:flex-row-reverse" : "md:flex-row"}`}>
               <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(34vw,560px)]" data-reveal>
-                <Image src={img(p.slug, p.slug === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 34vw, 92vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.03]" />
+                <Image src={p.cover ?? img(p.slug, p.slug === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 34vw, 92vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.03]" />
               </div>
               <div data-reveal>
                 <p className="trait">{p.sima[0]}</p>

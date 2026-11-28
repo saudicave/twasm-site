@@ -1,0 +1,134 @@
+/**
+ * Content source for the site.
+ * Locally (with the database running) every page reads from the CMS, so edits in
+ * /admin show up immediately. The static GitHub Pages build has no database, so it
+ * uses the built-in content in projects.ts / services.ts. Fields edited in the CMS
+ * are laid over the built-in project of the same slug.
+ */
+import { projects as staticProjects, journal as staticJournal, type Project } from "./projects";
+import { services as staticServices, type Service } from "./services";
+
+const isStatic = Boolean(process.env.PAGES_BASE_PATH);
+
+type MediaDoc = { url?: string | null } | number | string | null | undefined;
+/** Uploaded files are served by the site itself, so keep their links relative (/api/media/file/...). */
+export const mediaUrl = (m: MediaDoc) => (m && typeof m === "object" && m.url ? m.url.replace(/^https?:\/\/[^/]+/, "") : undefined);
+const url = mediaUrl;
+
+async function cms() {
+  if (isStatic) return null;
+  try {
+    const [{ getPayload }, { default: config }] = await Promise.all([import("payload"), import("@payload-config")]);
+    return await getPayload({ config });
+  } catch (e) {
+    console.warn("[cms] falling back to built-in content:", (e as Error).message);
+    return null;
+  }
+}
+
+import type { StoryBlock } from "@/components/story/Blocks";
+
+export type SiteProject = Project & { cover?: string; featured?: boolean; order?: number; story?: StoryBlock[] };
+
+// Built-in order and home selection, used when there is no database (GitHub Pages).
+const staticOrder = ["mh", "caracal", "jeddah-villa", "urwa", "wahed", "villa-27", "velide", "charbull"];
+const staticFeatured = ["mh", "caracal", "urwa", "wahed"];
+const builtIn = (): SiteProject[] =>
+  [...staticProjects]
+    .sort((a, b) => staticOrder.indexOf(a.slug) - staticOrder.indexOf(b.slug))
+    .map((p, i) => ({ ...p, featured: staticFeatured.includes(p.slug), order: i + 1 }));
+
+export async function getProjects(): Promise<SiteProject[]> {
+  const payload = await cms();
+  if (!payload) return builtIn();
+  const { docs } = await payload.find({ collection: "projects", limit: 200, sort: "order", depth: 2 });
+  return docs.map((d) => {
+    const base = staticProjects.find((p) => p.slug === d.slug);
+    const palette = (d.palette ?? []).filter((c) => c.hex).map((c) => [c.hex as string, c.name ?? ""] as [string, string]);
+    return {
+      ...(base ?? ({ count: 1, ratio: "4/5", index: "", category: "هوية" } as unknown as Project)),
+      slug: d.slug,
+      name: d.name,
+      nameAr: d.nameAr,
+      title: d.title,
+      lead: d.lead,
+      sima: [d.simaWord, d.simaLine ?? ""] as [string, string],
+      client: d.client ?? "",
+      discipline: d.discipline ?? "",
+      scope: d.scope ?? [],
+      body: d.body ?? "",
+      tone: d.tone ?? base?.tone ?? "#1e1e1c",
+      ink: (d.ink as "light" | "dark") ?? "light",
+      mark: (d.mark as Project["mark"]) ?? "arch",
+      palette: palette.length ? palette : (base?.palette ?? []),
+      cover: url(d.cover),
+      featured: Boolean(d.featured),
+      order: d.order ?? undefined,
+      story: d.story?.length ? d.story : undefined,
+    };
+  });
+}
+
+export async function getProject(slug: string) {
+  return (await getProjects()).find((p) => p.slug === slug);
+}
+
+export async function getService(slug: string) {
+  return (await getServices()).find((s) => s.slug === slug);
+}
+
+export async function getServices(): Promise<(Service & { coverUrl?: string })[]> {
+  const payload = await cms();
+  if (!payload) return staticServices;
+  const { docs } = await payload.find({ collection: "services", limit: 50, sort: "order", depth: 1 });
+  return docs.map((d) => {
+    const base = staticServices.find((s) => s.slug === d.slug);
+    return {
+      ...(base as Service),
+      slug: d.slug,
+      name: d.name,
+      line: d.line,
+      intro: d.intro ?? "",
+      mark: (d.mark as Service["mark"]) ?? "arch",
+      signals: (d.signals ?? []).map((s) => s.text),
+      steps: (d.steps ?? []).map((s) => ({ title: s.title, text: s.text ?? "" })),
+      deliverables: (d.deliverables ?? []).map((x) => ({ title: x.title, mark: (x.mark as Service["mark"]) ?? "arch" })),
+      work: (d.work ?? []).map((w) => (typeof w === "object" ? w.slug : "")).filter(Boolean) as string[],
+      coverUrl: url(d.cover),
+    } as Service & { coverUrl?: string };
+  });
+}
+
+export type SiteArticle = (typeof staticJournal)[number];
+
+export async function getArticles(): Promise<SiteArticle[]> {
+  const payload = await cms();
+  if (!payload) return staticJournal;
+  const { docs } = await payload.find({ collection: "articles", limit: 100, sort: "-publishedAt", depth: 2 });
+  return docs.map((d) => {
+    const base = staticJournal.find((j) => j.slug === d.slug);
+    const paragraphs: string[] =
+      (d.content?.root?.children as { children?: { text?: string }[] }[] | undefined)?.map((n) => (n.children ?? []).map((c) => c.text ?? "").join("")).filter(Boolean) ??
+      base?.paragraphs ??
+      [];
+    const project = d.project && typeof d.project === "object" ? d.project : null;
+    return {
+      ...(base as SiteArticle),
+      slug: d.slug,
+      title: d.title,
+      quote: d.quote,
+      body: d.summary ?? base?.body ?? "",
+      tag: d.tag ?? "",
+      read: d.read ?? 3,
+      image: url(d.cover) ?? base?.image ?? "",
+      images: (d.images ?? []).map((m) => url(m)).filter(Boolean) as string[],
+      note: d.note ?? "",
+      project: project?.name ?? base?.project ?? "",
+      paragraphs,
+    };
+  });
+}
+
+export async function getArticle(slug: string) {
+  return (await getArticles()).find((a) => a.slug === slug);
+}

@@ -61,3 +61,14 @@ export const colorField = (name: string, label: string, defaultValue?: string): 
 
 /** Who may change content: anyone signed in to the admin (team users). */
 export const isTeam = ({ req }: { req: { user?: { collection?: string } | null } }) => req.user?.collection === "users";
+
+/** After any save or delete, refresh every page so the site shows the change at once. */
+const refresh = async () => {
+  try {
+    const { revalidatePath } = await import("next/cache");
+    revalidatePath("/", "layout");
+  } catch {
+    // Outside a Next request (scripts, seeding): nothing to refresh.
+  }
+};
+export const refreshSite = { afterChange: [refresh], afterDelete: [refresh] };

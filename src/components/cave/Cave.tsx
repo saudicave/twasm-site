@@ -56,6 +56,12 @@ function Mouth({ className, color }: { className: string; color: string }) {
   );
 }
 
+/** Drop-in for server pages: keeps the header in step with the walk. */
+export function HeaderTone() {
+  useHeaderTone();
+  return null;
+}
+
 /* 1 · Outside, in daylight. The mouth of the cave grows and swallows you. */
 export function Entrance() {
   const ref = useSceneRef();

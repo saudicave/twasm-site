@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 
 /**
  * GitHub Pages serves plain files from https://<user>.github.io/<repo>/.
@@ -26,4 +27,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// The static GitHub Pages build has no server, so the admin is left out there.
+export default pages ? nextConfig : withPayload(nextConfig);

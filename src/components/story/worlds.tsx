@@ -14,7 +14,7 @@ const shots = (p: Project, ns: number[]) => ns.map((n) => ({ src: img(p.slug, n)
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 /** A quiet opening for a world without a signature scene: its title, then one image across the screen. */
-function Opening({ p, image }: { p: Project; image: string }) {
+export function Opening({ p, image }: { p: Project; image: string }) {
   return (
     <header>
       <div className="px-6 pt-32 pb-14 md:px-[8vw] md:pt-40 md:pb-20">
@@ -29,7 +29,7 @@ function Opening({ p, image }: { p: Project; image: string }) {
 }
 
 /** The idea behind the world, said once in Naskh. */
-function Idea({ p, title }: { p: Project; title?: string }) {
+export function Idea({ p, title }: { p: Project; title?: string }) {
   return (
     <section className="px-6 py-24 md:px-[8vw] md:py-36">
       {title && <h2 className="say-sm font-world mb-8 max-w-3xl" data-reveal>{title}</h2>}
@@ -39,7 +39,7 @@ function Idea({ p, title }: { p: Project; title?: string }) {
 }
 
 /** The facts, as one credits line at the end. */
-function Credits({ p }: { p: Project }) {
+export function Credits({ p }: { p: Project }) {
   return (
     <p className="info px-6 pt-10 pb-20 opacity-70 md:px-[8vw]">
       {p.nameAr} <span className="latin">/ {p.name}</span> · {p.discipline} · {p.scope.join("، ")}
@@ -48,7 +48,7 @@ function Credits({ p }: { p: Project }) {
 }
 
 /** Worlds whose first scene has no visible page title get one for screen readers. */
-const H1 = ({ p }: { p: Project }) => <h1 className="sr-only">{p.nameAr} — {p.title}</h1>;
+export const H1 = ({ p }: { p: Project }) => <h1 className="sr-only">{p.nameAr} — {p.title}</h1>;
 
 const scripts: Record<string, (p: Project) => ReactNode> = {
   /* MH — the identity is the act of revealing: curtain → film → chapters → system */
