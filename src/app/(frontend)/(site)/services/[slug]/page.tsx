@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/services/[slug]">
   return s ? { title: `${s.name} — ${s.line}`, description: s.intro } : {};
 }
 
-/* A service chapter: no boxes. Large Naskh lines, quiet Plex text, the work in its own colour. */
+/* A service chapter: no boxes. Large Plex lines, quiet Plex text, the work in its own colour. */
 export default async function ServicePage({ params }: PageProps<"/services/[slug]">) {
   const { slug } = await params;
   const [services, projects] = await Promise.all([getServices(), getProjects()]);

@@ -52,7 +52,7 @@ export function PageHeader({
 
 const num = (n: number) => n.toLocaleString("ar-SA", { maximumFractionDigits: 2 });
 
-/** A price: the number in Naskh, the currency and period quiet beside it. */
+/** A price: the number in Plex Medium, the currency and period quiet beside it. */
 export function Price({ amount, period, className = "" }: { amount: number; period?: string; className?: string }) {
   return (
     <p className={className}>
@@ -65,7 +65,7 @@ export function Price({ amount, period, className = "" }: { amount: number; peri
 
 /**
  * An image plate. With a photo it shows the photo; without one it shows a branded plate
- * (the name in Naskh over a faint engraving) instead of borrowing a client's work.
+ * (the name in Plex over a faint engraving) instead of borrowing a client's work.
  */
 export function Plate({
   src,

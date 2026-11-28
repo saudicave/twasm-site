@@ -1,20 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Hanken_Grotesk, Noto_Naskh_Arabic, Noto_Sans_Old_North_Arabian } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Hanken_Grotesk, Noto_Sans_Old_North_Arabian } from "next/font/google";
 import "../globals.css";
 import { Motion } from "@/components/Motion";
 
+// IBM Plex Sans Arabic carries the whole site, in all seven weights:
+// the expression comes from contrast (a whisper-thin display word against firm semibold headlines).
 const plex = IBM_Plex_Sans_Arabic({
   variable: "--font-plex",
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600"],
-  display: "swap",
-});
-
-// Naskh for statements: the editorial voice (like Collins' and Wolff Olins' serif).
-const naskh = Noto_Naskh_Arabic({
-  variable: "--font-naskh",
-  subsets: ["arabic"],
-  weight: ["400", "500"],
+  weight: ["100", "200", "300", "400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -47,7 +41,7 @@ export const viewport: Viewport = { themeColor: "#fbfbfa" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${naskh.variable} ${dadan.variable} ${latin.variable} antialiased`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${dadan.variable} ${latin.variable} antialiased`} suppressHydrationWarning>
       <head>
         {/* Apply the saved theme before paint (white is the default). */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("twasm-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />

@@ -319,17 +319,17 @@ a:hover .carved-hover {
   }
 }
 
-/* Editorial statement voice: Naskh, regular weight, large. */
+/* Editorial statement voice: Plex SemiBold, large. */
 .statement {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
-  line-height: 1.45;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.3;
   font-size: clamp(2.3rem, 5.6vw, 5.4rem);
   letter-spacing: 0;
 }
 .statement-sm {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 500;
   line-height: 1.6;
   font-size: clamp(1.6rem, 3vw, 2.6rem);
 }
@@ -340,7 +340,7 @@ a:hover .carved-hover {
 
 /* =====================================================================
    The engraver's layer: Dadanitic inscriptions and the cave arch.
-   Twasm's own writing stays in Plex (text) and Naskh (statements).
+   Twasm's own writing stays in IBM Plex Sans Arabic, in all its weights.
    Used with restraint — one carved detail per view.
    ===================================================================== */
 .inscription {
@@ -407,11 +407,11 @@ select {
   color: var(--w-bg, var(--bg));
 }
 
-/* The luxurious voice: Naskh at a regular weight, for every large headline. */
+/* Headline voice: Plex SemiBold. */
 .naskh {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
-  line-height: 1.35;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 /* ---------- The cave ---------- */
@@ -450,32 +450,32 @@ select {
   color: #b7b3ac;
 }
 
-/* Naskh scale: three sizes only. Arabic is never tracked. */
+/* Plex scale: weight carries the voice. trait 200 (a whisper at display size), say 600, say-sm 500. Arabic is never tracked. */
 .trait {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 200;
   font-size: clamp(4rem, 14vw, 13rem);
-  line-height: 1.15;
+  line-height: 1.1;
   letter-spacing: 0;
 }
 .say {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: clamp(2.6rem, 7vw, 6.5rem);
-  line-height: 1.45;
+  line-height: 1.3;
 }
 .say-sm {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 500;
   font-size: clamp(1.9rem, 3.2vw, 2.8rem);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 /* Detail pages (a course, a product, an article): a title that holds a line or two, never three. */
 .say-md {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: clamp(2.2rem, 4.5vw, 4rem);
-  line-height: 1.45;
+  line-height: 1.32;
 }
 
 /* ---------- Commerce & forms: one kit used on every page ---------- */
@@ -561,8 +561,8 @@ select {
 }
 .prose-ar h2,
 .prose-ar h3 {
-  font-family: var(--font-naskh), var(--font-sans);
-  font-weight: 400;
+  font-family: var(--font-sans);
+  font-weight: 600;
   line-height: 1.5;
   margin-top: 2em;
 }
@@ -575,8 +575,9 @@ select {
 .prose-ar blockquote {
   border-inline-start: 2px solid var(--accent);
   padding-inline-start: 1.5rem;
-  font-family: var(--font-naskh), var(--font-sans);
-  font-size: 1.3em;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: 1.35em;
   line-height: 1.7;
 }
 .prose-ar ul,

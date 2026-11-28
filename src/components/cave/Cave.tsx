@@ -3,7 +3,7 @@
 /**
  * The home page as one walk: daylight outside → enter the cave → the work →
  * what we make → back out to the light.
- * Simple and quiet: Naskh carries the feeling (three sizes only), Plex carries
+ * Simple and quiet: Plex carries everything: weight contrast for feeling, regular weight for
  * information, and the only motion is the cave mouth and a gentle fade.
  */
 
@@ -120,7 +120,7 @@ export function Inside() {
   );
 }
 
-/* 3 · One work per screen: its image, its trait in large Naskh, one quiet line. */
+/* 3 · One work per screen: its image, its trait in large thin Plex, one quiet line. */
 export type WorkProps = {
   href: string;
   src: string;

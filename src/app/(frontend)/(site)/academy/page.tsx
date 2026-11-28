@@ -53,7 +53,7 @@ export default async function Academy() {
           {topics.map((t, i) => (
             <li key={t.title} data-reveal>
               <Mark name={topicMarks[i % topicMarks.length]} className="h-9 w-9 text-[var(--accent)]" />
-              <p className="mt-5 text-[1.35rem] leading-snug [font-family:var(--font-naskh)]">{t.title}</p>
+              <p className="mt-5 text-[1.35rem] leading-snug font-medium">{t.title}</p>
               <p className="info mt-1 text-mute">{t.text}</p>
             </li>
           ))}
@@ -77,7 +77,7 @@ export default async function Academy() {
                     <span className={`chip ${c.access === "free" ? "chip-accent" : ""}`}>{accessLabel(c.access, c.price)}</span>
                     {c.level && <span className="chip">{c.level}</span>}
                   </div>
-                  <p className="mt-3 text-[1.4rem] leading-snug [font-family:var(--font-naskh)]">{c.title}</p>
+                  <p className="mt-3 text-[1.4rem] leading-snug font-medium">{c.title}</p>
                   {c.summary && <p className="info mt-1 line-clamp-2 text-mute">{c.summary}</p>}
                 </Link>
               </li>
@@ -106,7 +106,7 @@ export default async function Academy() {
                     {l.topic && <span className="chip">{l.topic}</span>}
                     {l.minutes > 0 && <span className="chip">{n(l.minutes)} دقائق</span>}
                   </div>
-                  <p className="mt-5 text-[1.35rem] leading-snug [font-family:var(--font-naskh)]">{l.title}</p>
+                  <p className="mt-5 text-[1.35rem] leading-snug font-medium">{l.title}</p>
                   {l.summary && <p className="info mt-2 line-clamp-3 text-mute">{l.summary}</p>}
                 </>
               );

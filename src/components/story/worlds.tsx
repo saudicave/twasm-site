@@ -28,7 +28,7 @@ export function Opening({ p, image }: { p: Project; image: string }) {
   );
 }
 
-/** The idea behind the world, said once in Naskh. */
+/** The idea behind the world, said once in Plex. */
 export function Idea({ p, title }: { p: Project; title?: string }) {
   return (
     <section className="px-6 py-24 md:px-[8vw] md:py-36">
