@@ -1,4 +1,4 @@
-import { Entrance, Inside, Work, More, Crafts, Exit, HeaderTone, type WorkProps } from "@/components/cave/Cave";
+import { Entrance, Inside, Work, More, Crafts, Exit, HeaderTone, Torch, type WorkProps } from "@/components/cave/Cave";
 import { img } from "@/lib/projects";
 import { asset } from "@/lib/asset";
 import { getProjects, getServices } from "@/lib/cms";
@@ -21,6 +21,7 @@ export default async function Home() {
   return (
     <>
       <HeaderTone />
+      <Torch />
       <Entrance />
       <Inside />
       {works.map((p, i) => {

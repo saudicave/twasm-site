@@ -26,7 +26,7 @@ jobs:
       - run: npm ci --legacy-peer-deps
       # Pages has no server or database: drop the CMS admin, its API, accounts, store, checkout and dev-only routes.
       - name: Remove server-only routes
-        run: rm -rf "src/app/(payload)" "src/app/(frontend)/seed-cms" "src/app/(frontend)/gen-cms" "src/app/(frontend)/(site)/(live)"
+        run: rm -rf "src/app/(payload)" "src/app/(frontend)/seed-cms" "src/app/(frontend)/gen-cms" "src/app/(frontend)/(site)/(live)" "src/app/(frontend)/preview"
       - name: Build static site
         run: npx next build
         env:

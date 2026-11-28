@@ -9,7 +9,21 @@ export const Projects: CollectionConfig = {
   slug: "projects",
   hooks: refreshSite,
   labels: { singular: "مشروع", plural: "الأعمال" },
-  admin: { useAsTitle: "nameAr", group: "المحتوى", defaultColumns: ["nameAr", "client", "featured", "order"] },
+  admin: {
+    useAsTitle: "nameAr",
+    group: "المحتوى",
+    defaultColumns: ["nameAr", "client", "featured", "order"],
+    // Live preview: the project page beside the editor, refreshed on every autosave.
+    livePreview: {
+      url: ({ data }) => `/preview?slug=${encodeURIComponent(String(data?.slug ?? ""))}`,
+      breakpoints: [
+        { label: "جوال", name: "mobile", width: 390, height: 844 },
+        { label: "حاسب", name: "desktop", width: 1440, height: 900 },
+      ],
+    },
+  },
+  // Drafts: edits are saved as you work and shown in the preview; the site changes only on «نشر».
+  versions: { drafts: { autosave: { interval: 1500 } }, maxPerDoc: 30 },
   access: publicRead,
   defaultSort: "order",
   fields: [

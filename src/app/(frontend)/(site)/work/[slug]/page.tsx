@@ -8,13 +8,21 @@ import { worldFonts } from "@/lib/worldFonts";
 import { img } from "@/lib/projects";
 import { getProjects } from "@/lib/cms";
 import { StoryBlocks } from "@/components/story/Blocks";
+import { LivePreview } from "@/components/story/LivePreview";
+
+/** Draft mode exists only on the server-hosted site (the admin's live preview), never in the static copy. */
+const previewing = async () => {
+  if (process.env.PAGES_BASE_PATH) return false;
+  const { draftMode } = await import("next/headers");
+  return (await draftMode()).isEnabled;
+};
 
 export async function generateStaticParams() {
   return (await getProjects()).map((p) => ({ slug: p.slug }));
 }
 
 const find = async (slug: string) => {
-  const all = await getProjects();
+  const all = await getProjects(await previewing());
   return { all, p: all.find((x) => x.slug === slug) };
 };
 
@@ -25,6 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 
 export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
+  const draft = await previewing();
   const { all, p } = await find(slug);
   if (!p) notFound();
   const next = all[(all.indexOf(p) + 1) % all.length];
@@ -33,6 +42,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
   return (
     <article className={`relative ${worldFonts[p.slug] ?? ""}`} style={{ background: p.tone, color: ink }}>
       <WorldTheme bg={p.tone} ink={ink} />
+      {draft && <LivePreview serverURL={process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3210"} />}
       {/* A story built in the CMS wins; otherwise the world's hand-made script */}
       {p.story ? <StoryBlocks blocks={p.story} p={p} cover={p.cover} /> : <World p={p} />}
 

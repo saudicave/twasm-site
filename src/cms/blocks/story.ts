@@ -1,5 +1,6 @@
 import type { Block } from "payload";
 import { imageField, imagesField } from "../fields";
+import { freeBlocks } from "./free";
 
 /**
  * The Story Engine as building blocks. Each project page is a free sequence of
@@ -146,7 +147,10 @@ export const FullImageBlock: Block = {
   fields: [imageField("image", "الصورة", true), text("caption", "الوصف")],
 };
 
-export const storyBlocks: Block[] = [
+const readyMade: Block[] = [
   IntroBlock, IdeaBlock, CurtainBlock, RunnerBlock, FilmBlock, TransformBlock, ZoomBlock, FanBlock,
   TrailBlock, StampBlock, WalkthroughBlock, SlatsBlock, PosesBlock, GalleryBlock, DecomposeBlock, QuoteBlock, FullImageBlock,
 ];
+
+/** The picker shows two groups: free building blocks, and ready-made signature scenes. */
+export const storyBlocks: Block[] = [...freeBlocks, ...readyMade.map((b) => ({ ...b, admin: { ...b.admin, group: "مشاهد جاهزة" } }))];

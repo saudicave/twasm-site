@@ -200,6 +200,183 @@ export interface Project {
   story?:
     | (
         | {
+            label?: string | null;
+            /**
+             * كلما زاد، أبطأت الحركة مع التمرير
+             */
+            length?: number | null;
+            /**
+             * اتركه فارغًا ليأخذ ألوان المشروع.
+             */
+            look?: {
+              /**
+               * لون بصيغة HEX مثل #1d2547
+               */
+              bg?: string | null;
+              ink?: ('auto' | 'light' | 'dark') | null;
+            };
+            layers?:
+              | {
+                  kind?: ('image' | 'video' | 'text' | 'color') | null;
+                  shape?: ('none' | 'round' | 'arch' | 'circle') | null;
+                  media?: (number | null) | Media;
+                  text?: string | null;
+                  size?: ('trait' | 'say' | 'say-md' | 'say-sm' | 'info') | null;
+                  weight?: ('100' | '200' | '300' | '400' | '500' | '600' | '700') | null;
+                  align?: ('center' | 'start' | 'end') | null;
+                  /**
+                   * لون بصيغة HEX مثل #1d2547
+                   */
+                  color?: string | null;
+                  x?: number | null;
+                  y?: number | null;
+                  width?: number | null;
+                  fit?: ('cover' | 'contain') | null;
+                  ratio?: ('auto' | '1/1' | '4/5' | '3/4' | '2/3' | '3/2' | '16/9' | '21/9' | 'full') | null;
+                  motion?:
+                    | (
+                        | 'none'
+                        | 'rise'
+                        | 'fade'
+                        | 'zoomIn'
+                        | 'zoomOut'
+                        | 'revealUp'
+                        | 'revealSide'
+                        | 'revealCircle'
+                        | 'blurIn'
+                        | 'spin'
+                        | 'driftRight'
+                        | 'driftLeft'
+                        | 'parallax'
+                        | 'exitUp'
+                        | 'fadeOut'
+                        | 'custom'
+                      )
+                    | null;
+                  start?: number | null;
+                  end?: number | null;
+                  ease?: ('none' | 'out' | 'in' | 'inOut') | null;
+                  from?: {
+                    x?: number | null;
+                    y?: number | null;
+                    scale?: number | null;
+                    rotate?: number | null;
+                    opacity?: number | null;
+                    blur?: number | null;
+                  };
+                  to?: {
+                    x?: number | null;
+                    y?: number | null;
+                    scale?: number | null;
+                    rotate?: number | null;
+                    opacity?: number | null;
+                    blur?: number | null;
+                  };
+                  exit?: ('none' | 'fade' | 'up' | 'through' | 'blur' | 'close') | null;
+                  exitStart?: number | null;
+                  exitEnd?: number | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'freeScene';
+          }
+        | {
+            title?: string | null;
+            /**
+             * اتركه فارغًا ليأخذ ألوان المشروع.
+             */
+            look?: {
+              /**
+               * لون بصيغة HEX مثل #1d2547
+               */
+              bg?: string | null;
+              ink?: ('auto' | 'light' | 'dark') | null;
+            };
+            items?:
+              | {
+                  media: number | Media;
+                  caption?: string | null;
+                  span?: number | null;
+                  col?: number | null;
+                  offset?: number | null;
+                  speed?: number | null;
+                  ratio?: ('auto' | '1/1' | '4/5' | '3/4' | '2/3' | '3/2' | '16/9' | '21/9') | null;
+                  shape?: ('none' | 'round' | 'arch') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'freeLayout';
+          }
+        | {
+            title?: string | null;
+            side?: ('end' | 'start') | null;
+            /**
+             * اتركه فارغًا ليأخذ ألوان المشروع.
+             */
+            look?: {
+              /**
+               * لون بصيغة HEX مثل #1d2547
+               */
+              bg?: string | null;
+              ink?: ('auto' | 'light' | 'dark') | null;
+            };
+            steps?:
+              | {
+                  title: string;
+                  media: number | Media;
+                  text?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'steps';
+          }
+        | {
+            video: number | Media;
+            poster?: (number | null) | Media;
+            mode?: ('full' | 'framed') | null;
+            caption?: string | null;
+            /**
+             * اتركه فارغًا ليأخذ ألوان المشروع.
+             */
+            look?: {
+              /**
+               * لون بصيغة HEX مثل #1d2547
+               */
+              bg?: string | null;
+              ink?: ('auto' | 'light' | 'dark') | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'loop';
+          }
+        | {
+            text: string;
+            size?: ('trait' | 'say' | 'say-md') | null;
+            weight?: ('100' | '200' | '300' | '400' | '500' | '600' | '700') | null;
+            align?: ('start' | 'center') | null;
+            effect?: ('words' | 'light' | 'blur' | 'none') | null;
+            note?: string | null;
+            /**
+             * اتركه فارغًا ليأخذ ألوان المشروع.
+             */
+            look?: {
+              /**
+               * لون بصيغة HEX مثل #1d2547
+               */
+              bg?: string | null;
+              ink?: ('auto' | 'light' | 'dark') | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'statement';
+          }
+        | {
             image?: (number | null) | Media;
             id?: string | null;
             blockName?: string | null;
@@ -383,6 +560,7 @@ export interface Project {
   order?: number | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -675,7 +853,7 @@ export interface Product {
   summary?: string | null;
   price: number;
   kind?: ('digital' | 'physical') | null;
-  cover: number | Media;
+  cover?: (number | null) | Media;
   /**
    * اسحب الصور لترتيبها.
    */
@@ -714,6 +892,7 @@ export interface Order {
   currency?: string | null;
   status?: ('pending' | 'paid' | 'failed' | 'refunded') | null;
   moyasarPaymentId?: string | null;
+  issue?: string | null;
   shipping?: {
     name?: string | null;
     phone?: string | null;
@@ -946,6 +1125,147 @@ export interface ProjectsSelect<T extends boolean = true> {
   story?:
     | T
     | {
+        freeScene?:
+          | T
+          | {
+              label?: T;
+              length?: T;
+              look?:
+                | T
+                | {
+                    bg?: T;
+                    ink?: T;
+                  };
+              layers?:
+                | T
+                | {
+                    kind?: T;
+                    shape?: T;
+                    media?: T;
+                    text?: T;
+                    size?: T;
+                    weight?: T;
+                    align?: T;
+                    color?: T;
+                    x?: T;
+                    y?: T;
+                    width?: T;
+                    fit?: T;
+                    ratio?: T;
+                    motion?: T;
+                    start?: T;
+                    end?: T;
+                    ease?: T;
+                    from?:
+                      | T
+                      | {
+                          x?: T;
+                          y?: T;
+                          scale?: T;
+                          rotate?: T;
+                          opacity?: T;
+                          blur?: T;
+                        };
+                    to?:
+                      | T
+                      | {
+                          x?: T;
+                          y?: T;
+                          scale?: T;
+                          rotate?: T;
+                          opacity?: T;
+                          blur?: T;
+                        };
+                    exit?: T;
+                    exitStart?: T;
+                    exitEnd?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        freeLayout?:
+          | T
+          | {
+              title?: T;
+              look?:
+                | T
+                | {
+                    bg?: T;
+                    ink?: T;
+                  };
+              items?:
+                | T
+                | {
+                    media?: T;
+                    caption?: T;
+                    span?: T;
+                    col?: T;
+                    offset?: T;
+                    speed?: T;
+                    ratio?: T;
+                    shape?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        steps?:
+          | T
+          | {
+              title?: T;
+              side?: T;
+              look?:
+                | T
+                | {
+                    bg?: T;
+                    ink?: T;
+                  };
+              steps?:
+                | T
+                | {
+                    title?: T;
+                    media?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        loop?:
+          | T
+          | {
+              video?: T;
+              poster?: T;
+              mode?: T;
+              caption?: T;
+              look?:
+                | T
+                | {
+                    bg?: T;
+                    ink?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        statement?:
+          | T
+          | {
+              text?: T;
+              size?: T;
+              weight?: T;
+              align?: T;
+              effect?: T;
+              note?: T;
+              look?:
+                | T
+                | {
+                    bg?: T;
+                    ink?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
         intro?:
           | T
           | {
@@ -1131,6 +1451,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   order?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1372,6 +1693,7 @@ export interface OrdersSelect<T extends boolean = true> {
   currency?: T;
   status?: T;
   moyasarPaymentId?: T;
+  issue?: T;
   shipping?:
     | T
     | {

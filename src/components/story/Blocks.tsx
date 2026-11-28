@@ -11,6 +11,7 @@ import { img } from "@/lib/projects";
 import { Curtain, Runner, Poses } from "./signature";
 import { Film, Decompose, Transform, Zoom, Fan, Trail, Stamp, Walkthrough, Slats, Gallery } from "./scenes";
 import { Opening, Idea, Credits } from "./worlds";
+import { FreeScene, FreeLayout, Steps, Loop, Statement } from "./free";
 
 export type StoryBlock = NonNullable<CmsProject["story"]>[number];
 
@@ -19,6 +20,16 @@ const srcs = (ms: (number | Media)[] | null | undefined) => (ms ?? []).map(src).
 
 function Scene({ b, p, cover, next }: { b: StoryBlock; p: Project; cover?: string; next: string }) {
   switch (b.blockType) {
+    case "freeScene":
+      return <FreeScene b={b} />;
+    case "freeLayout":
+      return <FreeLayout b={b} />;
+    case "steps":
+      return <Steps b={b} />;
+    case "loop":
+      return <Loop b={b} />;
+    case "statement":
+      return <Statement b={b} />;
     case "intro":
       return <Opening p={p} image={src(b.image) || cover || img(p.slug, 1)} />;
     case "idea":

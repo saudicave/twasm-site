@@ -40,10 +40,21 @@ const builtIn = (): SiteProject[] =>
     .sort((a, b) => staticOrder.indexOf(a.slug) - staticOrder.indexOf(b.slug))
     .map((p, i) => ({ ...p, featured: staticFeatured.includes(p.slug), order: i + 1 }));
 
-export const getProjects = cache(async (): Promise<SiteProject[]> => {
+/**
+ * Published projects for the site. With `draft` (the admin's live preview), the latest
+ * unpublished edits are returned instead, including projects never published yet.
+ */
+export const getProjects = cache(async (draft = false): Promise<SiteProject[]> => {
   const payload = await cms();
   if (!payload) return builtIn();
-  const { docs } = await payload.find({ collection: "projects", limit: 200, sort: "order", depth: 2 });
+  const { docs } = await payload.find({
+    collection: "projects",
+    limit: 200,
+    sort: "order",
+    depth: 2,
+    draft,
+    where: draft ? undefined : { _status: { not_equals: "draft" } },
+  });
   return docs.map((d) => {
     const base = staticProjects.find((p) => p.slug === d.slug);
     const palette = (d.palette ?? []).filter((c) => c.hex).map((c) => [c.hex as string, c.name ?? ""] as [string, string]);
