@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 
 const isTeam = ({ req }: { req: { user?: { collection?: string } | null } }) => req.user?.collection === "users";
 
@@ -6,7 +6,26 @@ const isTeam = ({ req }: { req: { user?: { collection?: string } | null } }) => 
 export const Members: CollectionConfig = {
   slug: "members",
   labels: { singular: "مشترك", plural: "المشتركون والعملاء" },
-  auth: { tokenExpiration: 60 * 60 * 24 * 30 },
+  auth: { tokenExpiration: 60 * 60 * 24 * 30, depth: 0, maxLoginAttempts: 8, lockTime: 15 * 60 * 1000 },
+  hooks: {
+    // Password rule enforced on the server too, not only in the browser.
+    beforeOperation: [
+      ({ args, operation }) => {
+        const pw = (args as { data?: { password?: unknown } }).data?.password;
+        if ((operation === "create" || operation === "update" || operation === "resetPassword") && typeof pw === "string" && pw.length < 8) {
+          throw new APIError("كلمة المرور ٨ أحرف على الأقل.", 400, null, true);
+        }
+        return args;
+      },
+    ],
+    // A customer with orders stays in the records.
+    beforeDelete: [
+      async ({ req, id }) => {
+        const { totalDocs } = await req.payload.count({ collection: "orders", where: { member: { equals: id } }, overrideAccess: true });
+        if (totalDocs > 0) throw new APIError("لا يمكن حذف عميل لديه طلبات.", 400, null, true);
+      },
+    ],
+  },
   admin: { useAsTitle: "email", group: "الأكاديمية والمتجر", defaultColumns: ["email", "name", "subscriptionStatus", "subscriptionEnds"] },
   access: {
     create: () => true, // anyone can sign up

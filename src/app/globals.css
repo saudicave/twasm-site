@@ -28,6 +28,7 @@
   --soft: #f1eeea; /* stone #E7E3DE at 60% on white: warm, not grey */
   --line: #e6ded2; /* sand #D7CCB8 at 55% */
   --accent: #0e4b3b;
+  --danger: #9b2c2c;
   color-scheme: light;
 }
 html.dark {
@@ -37,6 +38,7 @@ html.dark {
   --soft: #1d1c1a;
   --line: #33302b;
   --accent: #d7ccb8; /* sand in the dark: no mint */
+  --danger: #e59a8f;
   color-scheme: dark;
 }
 html {
@@ -467,6 +469,133 @@ select {
   font-weight: 400;
   font-size: clamp(1.9rem, 3.2vw, 2.8rem);
   line-height: 1.5;
+}
+/* Detail pages (a course, a product, an article): a title that holds a line or two, never three. */
+.say-md {
+  font-family: var(--font-naskh), var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.5vw, 4rem);
+  line-height: 1.45;
+}
+
+/* ---------- Commerce & forms: one kit used on every page ---------- */
+@layer components {
+  .card {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 22px;
+    background: var(--soft);
+    padding: clamp(1.5rem, 2.5vw, 2.25rem);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    padding: 0.2rem 0.8rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .chip-accent {
+    box-shadow: none;
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .field-label {
+    display: block;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+  }
+  .field {
+    width: 100%;
+    min-height: 3.25rem;
+    border-radius: 999px;
+    background: var(--soft);
+    padding: 0.7rem 1.35rem;
+    outline: none;
+    box-shadow: inset 0 0 0 1px transparent;
+    transition: box-shadow 0.2s, background 0.2s;
+  }
+  textarea.field {
+    border-radius: 22px;
+    min-height: 6rem;
+    resize: vertical;
+  }
+  .field:hover {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .field:focus-visible {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--danger);
+  }
+  .notice {
+    border-radius: 18px;
+    padding: 0.9rem 1.25rem;
+    font-size: 0.98rem;
+    line-height: 1.8;
+    background: var(--soft);
+  }
+  .notice-error {
+    background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+    color: var(--danger);
+  }
+  .notice-ok {
+    background: var(--accent);
+    color: var(--bg);
+  }
+}
+
+/* Long-form reading (lessons, educational articles): a calm column with real typographic styles. */
+.prose-ar {
+  font-size: clamp(1.08rem, 1.25vw, 1.2rem);
+  line-height: 2;
+}
+.prose-ar > * + * {
+  margin-top: 1.2em;
+}
+.prose-ar h2,
+.prose-ar h3 {
+  font-family: var(--font-naskh), var(--font-sans);
+  font-weight: 400;
+  line-height: 1.5;
+  margin-top: 2em;
+}
+.prose-ar h2 {
+  font-size: 1.7em;
+}
+.prose-ar h3 {
+  font-size: 1.35em;
+}
+.prose-ar blockquote {
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: 1.5rem;
+  font-family: var(--font-naskh), var(--font-sans);
+  font-size: 1.3em;
+  line-height: 1.7;
+}
+.prose-ar ul,
+.prose-ar ol {
+  padding-inline-start: 1.4em;
+}
+.prose-ar ul {
+  list-style: disc;
+}
+.prose-ar ol {
+  list-style: arabic-indic;
+}
+.prose-ar li + li {
+  margin-top: 0.4em;
+}
+.prose-ar a {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
 }
 .info {
   font-size: clamp(1.05rem, 1.3vw, 1.25rem);

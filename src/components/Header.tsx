@@ -14,7 +14,6 @@ const links = [
   { href: "/journal", label: "تفكير", match: "/journal" },
   { href: "/academy", label: "الأكاديمية", match: "/academy" },
   ...(live ? [{ href: "/store", label: "المتجر", match: "/store" }] : []),
-  { href: "/lab", label: "المختبر", match: "/lab" },
   { href: "/about", label: "عن توسّم", match: "/about" },
 ];
 

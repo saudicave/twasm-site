@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { Course, Order, Plan, Product } from "@/payload-types";
 import { getMember, payload, sar, subscriptionActive } from "@/lib/member";
+import { Notice } from "@/components/kit";
 import { LogoutButton } from "./AuthForm";
 
 export const dynamic = "force-dynamic";
@@ -26,27 +27,28 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   const active = subscriptionActive(full);
 
   const itemName = (o: Order) => {
-    const v = o.item.value;
+    const v = o.item?.value;
     if (typeof v !== "object") return "—";
     return "title" in v ? v.title : "name" in v ? v.name : "—";
   };
 
   return (
     <>
-      <header className="px-6 pt-36 pb-16 md:px-[8vw] md:pt-44">
+      <header className="px-6 pt-36 pb-12 md:px-[8vw] md:pt-44">
         {paid && (
-          <p role="status" className="info mb-8 rounded-[14px] bg-[#0e4b3b] px-5 py-4 text-[#e7e3de]">
-            تمّ الدفع بنجاح. ما اشتريته صار في حسابك.
-          </p>
+          <div className="mb-10 max-w-xl">
+            <Notice kind="ok">تمّ الدفع بنجاح. ما اشتريته صار في حسابك.</Notice>
+          </div>
         )}
         <p className="info text-mute">حسابي</p>
-        <h1 className="say mt-2">أهلًا {full.name || ""}.</h1>
-        <p className="info mt-2 text-mute" dir="ltr">
-          {full.email}
+        <h1 className="say-md mt-2">أهلًا{full.name ? ` ${full.name}` : ""}.</h1>
+        <p className="info mt-2 text-mute">
+          <bdi>{full.email}</bdi>
         </p>
       </header>
 
-      <section className="border-t border-line px-6 py-16 md:px-[8vw]">
+      <div className="grid gap-6 px-6 md:grid-cols-2 md:px-[8vw]">
+      <section className="card">
         <h2 className="info text-mute">الاشتراك</h2>
         {active && full.subscriptionEnds ? (
           <p className="say-sm mt-3">
@@ -54,7 +56,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           </p>
         ) : (
           <div className="mt-3">
-            <p className="say-sm">لا يوجد اشتراك فعّال.</p>
+            <p className="text-[1.2rem]">لا يوجد اشتراك فعّال.</p>
             <Link href="/academy/plans" className="btn mt-6">
               اختر خطة
             </Link>
@@ -62,13 +64,13 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         )}
       </section>
 
-      <section className="border-t border-line px-6 py-16 md:px-[8vw]">
+      <section className="card">
         <h2 className="info text-mute">دوراتي</h2>
         {courses.length ? (
           <ul className="mt-4 space-y-3">
             {courses.map((c) => (
               <li key={c.id}>
-                <Link href={`/academy/courses/${c.slug}`} className="say-sm underline-offset-[0.4em] hover:underline">
+                <Link href={`/academy/courses/${c.slug}`} className="text-[1.2rem] underline-offset-4 hover:underline">
                   {c.title}
                 </Link>
               </li>
@@ -79,13 +81,13 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         )}
       </section>
 
-      <section className="border-t border-line px-6 py-16 md:px-[8vw]">
+      <section className="card md:col-span-2">
         <h2 className="info text-mute">مشترياتي</h2>
         {products.length ? (
           <ul className="mt-4 space-y-4">
             {products.map((x) => (
               <li key={x.id} className="flex flex-wrap items-baseline justify-between gap-4">
-                <Link href={`/store/${x.slug}`} className="say-sm">
+                <Link href={`/store/${x.slug}`} className="text-[1.2rem] hover:underline hover:underline-offset-4">
                   {x.title}
                 </Link>
                 {x.kind === "digital" && x.file ? (
@@ -103,8 +105,10 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         )}
       </section>
 
+      </div>
+
       {orders.length > 0 && (
-        <section className="border-t border-line px-6 py-16 md:px-[8vw]">
+        <section className="px-6 pt-20 md:px-[8vw]">
           <h2 className="info text-mute">الطلبات</h2>
           <ul className="mt-4 divide-y divide-line">
             {orders.map((o) => (
@@ -122,7 +126,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
         </section>
       )}
 
-      <div className="px-6 pb-28 md:px-[8vw]">
+      <div className="px-6 pt-16 pb-28 md:px-[8vw]">
         <LogoutButton />
       </div>
     </>

@@ -22,10 +22,15 @@ export async function sendPrivateFile(file: File, req: Request, download: boolea
     "Cache-Control": "private, no-store",
     "Accept-Ranges": "bytes",
     "X-Content-Type-Options": "nosniff",
-    "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${file.filename.replace(/[^\x20-\x7e]|["\\]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(file.filename).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase())}`,
+    "Last-Modified": info.mtime.toUTCString(),
+    ETag: `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`,
   };
 
-  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") ?? "");
+  // A single byte range; multi-range requests and stale If-Range get the whole file.
+  const ifRange = req.headers.get("if-range");
+  const fresh = !ifRange || ifRange === headers.ETag || ifRange === headers["Last-Modified"];
+  const range = fresh ? /^bytes=(\d*)-(\d*)$/.exec((req.headers.get("range") ?? "").trim()) : null;
   if (range && (range[1] || range[2])) {
     const start = range[1] ? Number(range[1]) : Math.max(0, info.size - Number(range[2]));
     const end = range[1] && range[2] ? Math.min(Number(range[2]), info.size - 1) : info.size - 1;

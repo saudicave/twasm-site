@@ -1,12 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Buy, ErrorNote } from "@/components/Buy";
+import { Buy } from "@/components/Buy";
+import { ErrorNote, Lock, Plate, Price } from "@/components/kit";
 import { mediaUrl } from "@/lib/cms";
-import { canOpenCourse, getMember, payload, sar } from "@/lib/member";
+import { canOpenCourse, getMember, payload } from "@/lib/member";
 
 export const dynamic = "force-dynamic";
+
+const n = (x: number) => x.toLocaleString("ar-SA");
+const lessonsLabel = (c: number) => (c === 1 ? "درس واحد" : c === 2 ? "درسان" : c <= 10 ? `${n(c)} دروس` : `${n(c)} درسًا`);
 
 const find = async (slug: string) => (await (await payload()).find({ collection: "courses", where: { slug: { equals: slug } }, limit: 1, depth: 1 })).docs[0];
 
@@ -23,38 +26,48 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/a
   const open = canOpenCourse(member, c);
   const lessons = c.lessons ?? [];
   const minutes = lessons.reduce((t, l) => t + (l.minutes ?? 0), 0);
-  const cover = mediaUrl(c.cover);
   const back = `/academy/courses/${c.slug}`;
+  const firstOpen = lessons.findIndex((l) => open || l.preview);
 
   return (
     <>
-      <header className="grid gap-12 px-6 pt-36 pb-20 md:grid-cols-[1.2fr_1fr] md:items-end md:px-[8vw] md:pt-44">
-        <div>
+      <header className="grid gap-10 px-6 pt-32 pb-20 md:grid-cols-[1.25fr_1fr] md:items-center md:gap-16 md:px-[8vw] md:pt-40">
+        <div className="order-last md:order-first">
           <p className="info rise text-mute">
-            <Link href="/academy">الأكاديمية</Link> · {c.topic ?? "دورة"} {c.level ? `· ${c.level}` : ""}
+            <Link href="/academy" className="hover:text-ink">الأكاديمية</Link>
+            {c.topic ? ` · ${c.topic}` : ""}
           </p>
-          <h1 className="say rise mt-2">{c.title}</h1>
+          <h1 className="say-md rise mt-2 max-w-[18ch]">{c.title}</h1>
           {c.summary && <p className="info rise mt-4 max-w-xl">{c.summary}</p>}
-          <p className="info mt-4 text-mute">
-            {lessons.length.toLocaleString("ar-SA")} دروس{minutes ? ` · ${minutes.toLocaleString("ar-SA")} دقيقة` : ""}
-          </p>
-          <div className="mt-10">
+          <div className="mt-6 flex flex-wrap gap-2">
+            {c.level && <span className="chip">{c.level}</span>}
+            <span className="chip">{lessonsLabel(lessons.length)}</span>
+            {minutes > 0 && <span className="chip">{n(minutes)} دقيقة</span>}
+            {c.access === "free" && <span className="chip chip-accent">مجانية</span>}
+          </div>
+
+          <div className="mt-10 max-w-sm">
             <ErrorNote error={error} />
             {open ? (
-              lessons.length > 0 && (
-                <Link href={`${back}/1`} className="btn">
-                  ابدأ الدرس الأول
+              firstOpen >= 0 && (
+                <Link href={`${back}/${firstOpen + 1}`} className="btn">
+                  {member && c.access !== "free" ? "تابع التعلّم" : "ابدأ الدرس الأول"}
                 </Link>
               )
             ) : c.access === "purchase" && c.price ? (
-              <Buy kind="courses" id={c.id} back={back} label={`اشترِ الدورة · ${sar(c.price)}`} />
+              <>
+                <Price amount={c.price} period="شراء واحد، وصول دائم" />
+                <div className="mt-6">
+                  <Buy kind="courses" id={c.id} back={back} label="اشترِ الدورة" />
+                </div>
+              </>
             ) : (
               <div className="flex flex-wrap gap-3">
                 <Link href="/academy/plans" className="btn">
                   اشترك لفتح الدورة
                 </Link>
                 {!member && (
-                  <Link href={`/account/login?next=${back}`} className="btn btn-ghost">
+                  <Link href={`/account/login?next=${encodeURIComponent(back)}`} className="btn btn-ghost">
                     عندي اشتراك
                   </Link>
                 )}
@@ -62,32 +75,35 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/a
             )}
           </div>
         </div>
-        {cover && (
-          <div className="arch relative aspect-[3/4] w-full overflow-hidden md:max-w-[420px]">
-            <Image src={cover} alt="" fill priority sizes="(min-width:768px) 30vw, 92vw" className="object-cover" />
-          </div>
-        )}
+        <Plate src={mediaUrl(c.cover)} name={c.title} ratio="aspect-[4/3] md:aspect-[3/4]" tone="cave" arch priority className="md:max-w-[440px] md:justify-self-end" />
       </header>
 
-      <section className="border-t border-line px-6 pt-12 pb-28 md:px-[8vw]">
-        <h2 className="info text-mute">الدروس</h2>
-        <ol className="mt-4 divide-y divide-line">
+      <section className="px-6 pb-32 md:px-[8vw]">
+        <h2 className="info mb-4 text-mute">الدروس</h2>
+        <ol className="max-w-4xl overflow-hidden rounded-[22px] bg-soft">
           {lessons.map((l, i) => {
-            const can = open || l.preview;
+            const can = open || Boolean(l.preview);
+            const row = "flex items-center gap-5 px-6 py-5 md:px-8";
+            const inner = (
+              <>
+                <span className="info w-8 shrink-0 text-mute tabular-nums">{n(i + 1)}</span>
+                <span className={`flex-1 text-[1.15rem] ${can ? "" : "text-mute"}`}>{l.title}</span>
+                <span className="flex shrink-0 items-center gap-3 text-[0.9rem] text-mute">
+                  {l.preview && !open && <span className="chip">معاينة مجانية</span>}
+                  {l.minutes ? <span>{n(l.minutes)} د</span> : null}
+                  {!can && <Lock />}
+                </span>
+              </>
+            );
             return (
-              <li key={l.id ?? i} className="flex items-baseline justify-between gap-6 py-5">
+              <li key={l.id ?? i} className={i ? "border-t border-[var(--bg)]" : ""}>
                 {can ? (
-                  <Link href={`${back}/${i + 1}`} className="say-sm hover:underline hover:underline-offset-[0.4em]">
-                    {l.title}
+                  <Link href={`${back}/${i + 1}`} className={`${row} transition-colors hover:bg-[var(--line)]/40`}>
+                    {inner}
                   </Link>
                 ) : (
-                  <span className="say-sm opacity-60">{l.title}</span>
+                  <div className={row}>{inner}</div>
                 )}
-                <span className="info shrink-0 text-mute">
-                  {l.preview && !open ? "معاينة مجانية · " : ""}
-                  {l.minutes ? `${l.minutes.toLocaleString("ar-SA")} د` : ""}
-                  {!can && " · مقفل"}
-                </span>
               </li>
             );
           })}

@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthForm } from "../AuthForm";
+import { AuthShell } from "../AuthShell";
 import { getMember } from "@/lib/member";
+import { safePath } from "@/lib/safePath";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "حساب جديد" };
+export const metadata: Metadata = { title: "حساب جديد", robots: { index: false } };
 
 export default async function Page({ searchParams }: PageProps<"/account/signup">) {
-  const next = (await searchParams).next;
-  if (await getMember()) redirect(typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+  const raw = (await searchParams).next;
+  const next = typeof raw === "string" ? safePath(raw) : undefined;
+  if (await getMember()) redirect(next ?? "/account");
   return (
-    <section className="px-6 pt-36 pb-28 md:px-[8vw] md:pt-44">
-      <h1 className="say rise">انضم إلى الأكاديمية.</h1>
-      <p className="info rise mt-3 mb-12 max-w-xl text-mute">حساب واحد للدورات والاشتراك والمتجر.</p>
-      <AuthForm mode="signup" next={typeof next === "string" ? next : undefined} />
-    </section>
+    <AuthShell title="انضم إلى الأكاديمية." lead="حساب واحد للدورات والاشتراك والمتجر.">
+      <AuthForm mode="signup" next={next} />
+    </AuthShell>
   );
 }

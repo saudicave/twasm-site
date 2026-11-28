@@ -17,14 +17,14 @@ export type StoryBlock = NonNullable<CmsProject["story"]>[number];
 const src = (m: number | Media | null | undefined) => (m && typeof m === "object" && m.url ? m.url.replace(/^https?:\/\/[^/]+/, "") : "");
 const srcs = (ms: (number | Media)[] | null | undefined) => (ms ?? []).map(src).filter(Boolean);
 
-function Scene({ b, p, cover }: { b: StoryBlock; p: Project; cover?: string }) {
+function Scene({ b, p, cover, next }: { b: StoryBlock; p: Project; cover?: string; next: string }) {
   switch (b.blockType) {
     case "intro":
       return <Opening p={p} image={src(b.image) || cover || img(p.slug, 1)} />;
     case "idea":
       return <Idea p={p} title={b.title ?? undefined} />;
     case "curtain":
-      return src(b.curtain) ? <Curtain curtain={src(b.curtain)} eyebrow={b.eyebrow ?? ""} title={b.title} lead={b.lead ?? p.lead} skipTo={`#after-${b.id}`} /> : null;
+      return src(b.curtain) ? <Curtain curtain={src(b.curtain)} eyebrow={b.eyebrow ?? ""} title={b.title} lead={b.lead ?? p.lead} skipTo={`#${next}`} /> : null;
     case "runner":
       return src(b.land) && src(b.sprite) ? <Runner land={src(b.land)} sprite={src(b.sprite)} title={b.title} lines={(b.lines ?? []).map((l) => l.line)} /> : null;
     case "film":
@@ -95,11 +95,14 @@ export function StoryBlocks({ blocks, p, cover }: { blocks: StoryBlock[]; p: Pro
   return (
     <>
       {blocks.map((b, i) => (
-        <div key={b.id ?? i} id={i > 0 ? `after-${blocks[i - 1].id}` : undefined}>
-          <Scene b={b} p={p} cover={cover} />
+        // Each scene is an anchor, so a curtain's "skip" can jump to whatever follows it.
+        <div key={b.id ?? i} id={`scene-${i}`}>
+          <Scene b={b} p={p} cover={cover} next={`scene-${i + 1}`} />
         </div>
       ))}
-      <Credits p={p} />
+      <div id={`scene-${blocks.length}`}>
+        <Credits p={p} />
+      </div>
     </>
   );
 }

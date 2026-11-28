@@ -19,16 +19,16 @@ export default async function LessonPage({ params }: PageProps<"/academy/courses
   const total = c.lessons!.length;
 
   return (
-    <article className="px-6 pt-36 pb-28 md:px-[8vw] md:pt-44">
+    <article className="mx-auto max-w-5xl px-6 pt-36 pb-28 md:pt-44">
       <p className="info text-mute">
-        <Link href={`/academy/courses/${slug}`}>{c.title}</Link> · الدرس {(i + 1).toLocaleString("ar-SA")} من {total.toLocaleString("ar-SA")}
+        <Link href={`/academy/courses/${slug}`} className="hover:text-ink">{c.title}</Link> · الدرس {(i + 1).toLocaleString("ar-SA")} من {total.toLocaleString("ar-SA")}
       </p>
-      <h1 className="say mt-2 max-w-4xl">{lesson.title}</h1>
+      <h1 className="say-md mt-2 max-w-[20ch]">{lesson.title}</h1>
       {lesson.video && (
-        <video className="mt-12 aspect-video w-full bg-black" controls preload="metadata" controlsList="nodownload" src={`/lesson-video/${slug}/${i + 1}`} />
+        <video className="mt-12 aspect-video w-full rounded-[22px] bg-black" controls preload="metadata" controlsList="nodownload" src={`/lesson-video/${slug}/${i + 1}`} />
       )}
       {lesson.content && (
-        <div className="prose-twasm info mt-12 max-w-2xl space-y-5 leading-loose">
+        <div className="prose-ar mt-12 max-w-[68ch]">
           <RichText data={lesson.content} />
         </div>
       )}

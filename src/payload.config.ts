@@ -26,6 +26,10 @@ export default buildConfig({
   i18n: { supportedLanguages: { ar }, fallbackLanguage: "ar" },
   collections: [Projects, Services, Articles, Graduation, Media, Courses, Lessons, Books, Plans, Products, Files, Orders, Members, Users],
   globals: [Settings],
+  // Keep public API responses bounded.
+  maxDepth: 3,
+  // Large uploads (lesson videos) up to 2 GB; anything bigger goes to a video host.
+  upload: { limits: { fileSize: 2 * 1024 * 1024 * 1024 } },
   editor: lexicalEditor(),
   db: postgresAdapter({ pool: { connectionString: process.env.DATABASE_URI || "" } }),
   sharp,

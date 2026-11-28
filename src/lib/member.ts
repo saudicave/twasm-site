@@ -2,6 +2,7 @@
  * Server-only helpers for the academy and store: who is signed in, and what they may open.
  * Everything here runs on the server; prices and access are never decided in the browser.
  */
+import { cache } from "react";
 import { headers } from "next/headers";
 import { getPayload } from "payload";
 import config from "@payload-config";
@@ -10,12 +11,12 @@ import type { Course, Member, Product } from "@/payload-types";
 export const payload = () => getPayload({ config });
 
 /** The signed-in site member, or null. Team accounts (admin) are not members. */
-export async function getMember(): Promise<Member | null> {
+export const getMember = cache(async (): Promise<Member | null> => {
   const p = await payload();
   const { user } = await p.auth({ headers: await headers() });
   if (!user || user.collection !== "members") return null;
   return user as unknown as Member;
-}
+});
 
 const ids = (list: (number | { id: number })[] | null | undefined) => (list ?? []).map((x) => (typeof x === "object" ? x.id : x));
 
@@ -37,10 +38,8 @@ export function ownsProduct(m: Member | null, p: Product) {
 
 export const sar = (n: number) => `${n.toLocaleString("ar-SA")} ر.س`;
 
-/** The site's own origin, for links that leave and come back (payment callback). */
+/** The site's public address, for links that leave and come back (payment callback).
+ *  Taken from configuration, never from request headers. */
 export async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3210";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
-  return `${proto}://${host}`;
+  return ((await payload()).config.serverURL || "http://localhost:3210").replace(/\/$/, "");
 }

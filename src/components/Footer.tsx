@@ -15,6 +15,7 @@ export function Footer() {
             <Link className="hover:text-ink" href="/#programs">الخدمات</Link>
             <Link className="hover:text-ink" href="/journal">تفكير</Link>
             <Link className="hover:text-ink" href="/academy">الأكاديمية</Link>
+            {!process.env.NEXT_PUBLIC_BASE_PATH && <Link className="hover:text-ink" href="/store">المتجر</Link>}
             <Link className="hover:text-ink" href="/lab">المختبر</Link>
             <Link className="hover:text-ink" href="/about">عن توسّم</Link>
             <Link className="hover:text-ink" href="/contact">تواصل</Link>

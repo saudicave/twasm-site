@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Buy, ErrorNote } from "@/components/Buy";
+import { Buy } from "@/components/Buy";
+import { ErrorNote, Plate, Price } from "@/components/kit";
 import { mediaUrl } from "@/lib/cms";
-import { getMember, ownsProduct, payload, sar } from "@/lib/member";
+import { getMember, ownsProduct, payload } from "@/lib/member";
 
 export const dynamic = "force-dynamic";
 
@@ -21,40 +21,55 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const { error } = await searchParams;
   const [p, member] = await Promise.all([find(slug), getMember()]);
   if (!p) notFound();
-  const images = [mediaUrl(p.cover), ...(p.gallery ?? []).map((g) => mediaUrl(g))].filter(Boolean) as string[];
+  const gallery = (p.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[];
   const digital = p.kind !== "physical";
   const owned = digital && ownsProduct(member, p);
   const soldOut = !digital && typeof p.stock === "number" && p.stock <= 0;
+  const details = digital
+    ? [["النوع", "منتج رقمي"], ["الاستلام", "تنزيل فوري من حسابك بعد الدفع"]]
+    : [["النوع", "منتج مطبوع"], ["التوصيل", "داخل المملكة، بعد تأكيد الطلب"], ...(typeof p.stock === "number" && p.stock > 0 && p.stock <= 5 ? [["المتوفر", `${p.stock.toLocaleString("ar-SA")} فقط`]] : [])];
 
   return (
-    <article className="grid gap-12 px-6 pt-32 pb-28 md:grid-cols-[1.3fr_1fr] md:gap-16 md:px-[8vw] md:pt-40">
-      <div className="space-y-6">
-        {images.map((src, i) => (
-          <div key={src} className="relative aspect-[4/5] overflow-hidden bg-soft">
-            <Image src={src} alt={i === 0 ? p.title : ""} fill priority={i === 0} sizes="(min-width:768px) 55vw, 92vw" className="object-cover" />
+    <article className="grid gap-12 px-6 pt-32 pb-32 md:grid-cols-[1.3fr_1fr] md:gap-16 md:px-[8vw] md:pt-40">
+      <div>
+        <Plate src={mediaUrl(p.cover)} name={p.title} priority sizes="(min-width:768px) 55vw, 92vw" />
+        {gallery.length > 0 && (
+          <div className="mt-6 grid grid-cols-2 gap-6">
+            {gallery.map((src) => (
+              <Plate key={src} src={src} name="" sizes="(min-width:768px) 27vw, 45vw" />
+            ))}
           </div>
-        ))}
+        )}
       </div>
       <div className="md:sticky md:top-28 md:self-start">
         <p className="info text-mute">
-          <Link href="/store">المتجر</Link> · {digital ? "منتج رقمي" : "منتج مادي"}
+          <Link href="/store" className="hover:text-ink">المتجر</Link>
         </p>
-        <h1 className="say mt-2">{p.title}</h1>
-        <p className="say-sm mt-6">{sar(p.price)}</p>
+        <h1 className="say-md mt-2">{p.title}</h1>
+        <Price amount={p.price} className="mt-4" />
         {p.summary && <p className="info mt-6 max-w-md whitespace-pre-line">{p.summary}</p>}
-        <div className="mt-10">
+
+        <div className="mt-10 max-w-sm">
           <ErrorNote error={error} />
           {owned ? (
-            <a href={`/download/${p.id}`} className="btn">
+            <a href={`/download/${p.id}`} className="btn w-full justify-center">
               تنزيل الملف
             </a>
           ) : soldOut ? (
-            <p className="say-sm text-mute">نفدت الكمية.</p>
+            <p className="notice">نفدت الكمية. نعيد التوفير قريبًا.</p>
           ) : (
-            <Buy kind="products" id={p.id} back={`/store/${p.slug}`} label={`اشترِ · ${sar(p.price)}`} shipping={!digital} />
+            <Buy kind="products" id={p.id} back={`/store/${p.slug}`} label="اشترِ الآن" wide />
           )}
-          {digital && !owned && <p className="info mt-4 text-mute">يصلك الملف في حسابك فور إتمام الدفع.</p>}
         </div>
+
+        <dl className="card mt-10 max-w-sm divide-y divide-[var(--line)] !py-2 text-[0.95rem]">
+          {details.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-6 py-3">
+              <dt className="text-mute">{k}</dt>
+              <dd className="text-end">{v}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </article>
   );

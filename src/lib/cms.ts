@@ -8,6 +8,8 @@
 import { projects as staticProjects, journal as staticJournal, type Project } from "./projects";
 import { services as staticServices, type Service } from "./services";
 
+import { cache } from "react";
+
 const isStatic = Boolean(process.env.PAGES_BASE_PATH);
 
 type MediaDoc = { url?: string | null } | number | string | null | undefined;
@@ -38,7 +40,7 @@ const builtIn = (): SiteProject[] =>
     .sort((a, b) => staticOrder.indexOf(a.slug) - staticOrder.indexOf(b.slug))
     .map((p, i) => ({ ...p, featured: staticFeatured.includes(p.slug), order: i + 1 }));
 
-export async function getProjects(): Promise<SiteProject[]> {
+export const getProjects = cache(async (): Promise<SiteProject[]> => {
   const payload = await cms();
   if (!payload) return builtIn();
   const { docs } = await payload.find({ collection: "projects", limit: 200, sort: "order", depth: 2 });
@@ -67,7 +69,7 @@ export async function getProjects(): Promise<SiteProject[]> {
       story: d.story?.length ? d.story : undefined,
     };
   });
-}
+});
 
 export async function getProject(slug: string) {
   return (await getProjects()).find((p) => p.slug === slug);
@@ -77,7 +79,7 @@ export async function getService(slug: string) {
   return (await getServices()).find((s) => s.slug === slug);
 }
 
-export async function getServices(): Promise<(Service & { coverUrl?: string })[]> {
+export const getServices = cache(async (): Promise<(Service & { coverUrl?: string })[]> => {
   const payload = await cms();
   if (!payload) return staticServices;
   const { docs } = await payload.find({ collection: "services", limit: 50, sort: "order", depth: 1 });
@@ -97,11 +99,11 @@ export async function getServices(): Promise<(Service & { coverUrl?: string })[]
       coverUrl: url(d.cover),
     } as Service & { coverUrl?: string };
   });
-}
+});
 
 export type SiteArticle = (typeof staticJournal)[number];
 
-export async function getArticles(): Promise<SiteArticle[]> {
+export const getArticles = cache(async (): Promise<SiteArticle[]> => {
   const payload = await cms();
   if (!payload) return staticJournal;
   const { docs } = await payload.find({ collection: "articles", limit: 100, sort: "-publishedAt", depth: 2 });
@@ -127,14 +129,14 @@ export async function getArticles(): Promise<SiteArticle[]> {
       paragraphs,
     };
   });
-}
+});
 
 export async function getArticle(slug: string) {
   return (await getArticles()).find((a) => a.slug === slug);
 }
 
 /** Academy library for the public academy page. Empty on the static build. */
-export async function getAcademy() {
+export const getAcademy = cache(async () => {
   const payload = await cms();
   if (!payload) return { books: [], lessons: [], courses: [] };
   const [books, lessons, courses] = await Promise.all([
@@ -147,11 +149,11 @@ export async function getAcademy() {
     lessons: lessons.docs.map((l) => ({ slug: l.slug, title: l.title, topic: l.topic ?? "", level: l.level ?? "", minutes: l.minutes ?? 0, summary: l.summary ?? "" })),
     courses: courses.docs.map((c) => ({ slug: c.slug, title: c.title, summary: c.summary ?? "", access: c.access ?? "subscription", price: c.price ?? 0, level: c.level ?? "", cover: mediaUrl(c.cover) })),
   };
-}
+});
 
-export async function getProducts() {
+export const getProducts = cache(async () => {
   const payload = await cms();
   if (!payload) return [];
   const { docs } = await payload.find({ collection: "products", where: { active: { equals: true } }, limit: 100, depth: 1, sort: "-createdAt" });
   return docs.map((p) => ({ id: p.id, slug: p.slug, title: p.title, summary: p.summary ?? "", price: p.price, kind: p.kind ?? "digital", cover: mediaUrl(p.cover) }));
-}
+});

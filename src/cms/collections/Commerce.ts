@@ -1,12 +1,35 @@
 import type { CollectionConfig } from "payload";
-import { slugField, imageField, imagesField, isTeam } from "../fields";
+import { APIError, type CollectionBeforeDeleteHook } from "payload";
+import { slugField, imageField, imagesField, isTeam, refreshSite } from "../fields";
 
 const publicRead = { read: () => true, create: isTeam, update: isTeam, delete: isTeam };
-const price = (label = "السعر (ريال)") => ({ name: "price", type: "number" as const, label, min: 0, required: true });
+const price = (label = "السعر (ريال)") => ({
+  name: "price",
+  type: "number" as const,
+  label,
+  min: 0,
+  required: true,
+  validate: (v: number | null | undefined) =>
+    v == null || (v >= 1 && Math.round(v * 100) / 100 === v) ? true : "السعر ريال واحد على الأقل، وبهللتين كحد أقصى بعد الفاصلة (مثل 49.50).",
+});
+
+/** Sold items stay in the records: block deleting anything that has orders, and suggest hiding it instead. */
+const keepIfOrdered =
+  (kind: "products" | "courses" | "plans"): CollectionBeforeDeleteHook =>
+  async ({ req, id }) => {
+    const { totalDocs } = await req.payload.count({
+      collection: "orders",
+      where: { and: [{ "item.relationTo": { equals: kind } }, { "item.value": { equals: id } }] },
+      overrideAccess: true,
+    });
+    if (totalDocs > 0) throw new APIError("لا يمكن حذف عنصر عليه طلبات. أوقف عرضه للبيع بدلًا من الحذف.", 400, null, true);
+  };
+const commerceHooks = (kind: "products" | "courses" | "plans") => ({ ...refreshSite, beforeDelete: [keepIfOrdered(kind)] });
 
 /** Academy: courses with lessons. A course is free, part of the subscription, or bought on its own. */
 export const Courses: CollectionConfig = {
   slug: "courses",
+  hooks: commerceHooks("courses"),
   labels: { singular: "دورة", plural: "الدورات" },
   admin: { useAsTitle: "title", group: "الأكاديمية والمتجر", defaultColumns: ["title", "access", "price"] },
   access: publicRead,
@@ -46,6 +69,7 @@ export const Courses: CollectionConfig = {
 
 export const Books: CollectionConfig = {
   slug: "books",
+  hooks: refreshSite,
   labels: { singular: "كتاب", plural: "مكتبة الأكاديمية" },
   admin: { useAsTitle: "title", group: "الأكاديمية والمتجر" },
   access: publicRead,
@@ -60,6 +84,7 @@ export const Books: CollectionConfig = {
 
 export const Lessons: CollectionConfig = {
   slug: "lessons",
+  hooks: refreshSite,
   labels: { singular: "مقال تعليمي", plural: "المقالات التعليمية" },
   admin: { useAsTitle: "title", group: "الأكاديمية والمتجر" },
   access: publicRead,
@@ -76,12 +101,13 @@ export const Lessons: CollectionConfig = {
 /** Subscription plans for the academy. */
 export const Plans: CollectionConfig = {
   slug: "plans",
+  hooks: commerceHooks("plans"),
   labels: { singular: "خطة اشتراك", plural: "خطط الاشتراك" },
   admin: { useAsTitle: "name", group: "الأكاديمية والمتجر" },
   access: publicRead,
   fields: [
     { name: "name", type: "text", label: "الاسم", required: true },
-    { type: "row", fields: [price(), { name: "months", type: "number", label: "المدة بالأشهر", required: true, defaultValue: 1, min: 1 }] },
+    { type: "row", fields: [price(), { name: "months", type: "number", label: "المدة بالأشهر", required: true, defaultValue: 1, min: 1, max: 36, validate: (v: number | null | undefined) => (v != null && Number.isInteger(v) && v >= 1 ? true : "عدد صحيح من الأشهر") }] },
     { name: "features", type: "text", hasMany: true, label: "المزايا" },
     { name: "active", type: "checkbox", label: "متاحة للبيع", defaultValue: true },
   ],
@@ -90,6 +116,7 @@ export const Plans: CollectionConfig = {
 /** Store: digital products (file delivered after payment) and physical ones. */
 export const Products: CollectionConfig = {
   slug: "products",
+  hooks: commerceHooks("products"),
   labels: { singular: "منتج", plural: "المتجر" },
   admin: { useAsTitle: "title", group: "الأكاديمية والمتجر", defaultColumns: ["title", "kind", "price", "active"] },
   access: publicRead,
@@ -97,7 +124,7 @@ export const Products: CollectionConfig = {
     { name: "title", type: "text", label: "الاسم", required: true },
     { name: "summary", type: "textarea", label: "الوصف" },
     { type: "row", fields: [price(), { name: "kind", type: "select", label: "النوع", defaultValue: "digital", options: [{ label: "رقمي", value: "digital" }, { label: "مادي", value: "physical" }] }] },
-    imageField("cover", "الصورة الرئيسية", true),
+    imageField("cover", "الصورة الرئيسية (اتركها فارغة لتظهر لوحة باسم المنتج)"),
     imagesField("gallery", "صور إضافية", 0),
     { name: "file", type: "upload", relationTo: "files", label: "الملف الرقمي (يُرسل بعد الدفع)", access: { read: isTeam }, admin: { condition: (_: unknown, d: { kind?: string }) => d?.kind === "digital" } },
     { name: "stock", type: "number", label: "المخزون", admin: { condition: (_: unknown, d: { kind?: string }) => d?.kind === "physical" } },
@@ -140,6 +167,7 @@ export const Orders: CollectionConfig = {
       ],
     },
     { name: "moyasarPaymentId", type: "text", label: "رقم عملية ميسّر", unique: true, index: true, admin: { readOnly: true } },
+    { name: "issue", type: "text", label: "ملاحظة تحتاج متابعة", admin: { readOnly: true, condition: (d: { issue?: string }) => Boolean(d?.issue) } },
     {
       name: "shipping",
       type: "group",

@@ -1,11 +1,13 @@
 import type { CollectionConfig } from "payload";
+import { isTeam, refreshSite } from "../fields";
 
 /** Public images and videos used on the site. Drag files in to upload. */
 export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "صورة أو فيديو", plural: "الصور والفيديو" },
   admin: { group: "المحتوى" },
-  access: { read: () => true },
+  access: { read: () => true, create: isTeam, update: isTeam, delete: isTeam },
+  hooks: refreshSite,
   upload: {
     staticDir: "media",
     mimeTypes: ["image/*", "video/mp4", "video/webm"],
@@ -26,7 +28,7 @@ export const Files: CollectionConfig = {
   slug: "files",
   labels: { singular: "ملف رقمي", plural: "الملفات الرقمية (خاصة)" },
   admin: { group: "الأكاديمية والمتجر" },
-  access: { read: ({ req }) => req.user?.collection === "users" },
+  access: { read: isTeam, create: isTeam, update: isTeam, delete: isTeam },
   upload: { staticDir: "private-files" },
   fields: [{ name: "title", type: "text", label: "الاسم" }],
 };

@@ -1,31 +1,46 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getMember } from "@/lib/member";
-import { createOrder, CheckoutError, type ItemKind } from "@/lib/orders";
+import { getMember, payload } from "@/lib/member";
+import { createOrder, CheckoutError, validPhone, type ItemKind } from "@/lib/orders";
+import { safePath } from "@/lib/safePath";
 
 const kinds: ItemKind[] = ["products", "courses", "plans"];
-const safeBack = (b: string) => (b.startsWith("/") && !b.startsWith("//") ? b : "/");
+const withError = (path: string, code: string) => `${path}${path.includes("?") ? "&" : "?"}error=${code}`;
 
-/** "Buy" button: the server prices the item and opens a pending order, then sends the member to pay. */
+/** "Buy": the server prices the item and opens a pending order, then sends the member to pay. */
 export async function buy(form: FormData) {
   const kind = String(form.get("kind")) as ItemKind;
   const id = Number(form.get("id"));
-  const back = safeBack(String(form.get("back") || "/"));
-  if (!kinds.includes(kind) || !Number.isInteger(id)) redirect(back);
+  const back = safePath(form.get("back"), "/");
+  if (!kinds.includes(kind) || !Number.isInteger(id) || id <= 0) redirect(back);
 
   const member = await getMember();
   if (!member) redirect(`/account/signup?next=${encodeURIComponent(back)}`);
 
-  const s = (k: string) => String(form.get(k) || "").trim().slice(0, 300) || undefined;
-  const shipping = form.has("ship_name") ? { name: s("ship_name"), phone: s("ship_phone"), city: s("ship_city"), address: s("ship_address") } : undefined;
-
   let orderId: number;
   try {
-    orderId = (await createOrder(member, kind, id, shipping)).id;
+    orderId = (await createOrder(member, kind, id)).id;
   } catch (e) {
-    const msg = e instanceof CheckoutError ? e.message : "حدث خطأ، حاول مرة أخرى.";
-    redirect(`${back}${back.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
+    if (!(e instanceof CheckoutError)) console.error("[checkout] createOrder failed", e);
+    redirect(withError(back, e instanceof CheckoutError ? e.code : "generic"));
   }
   redirect(`/checkout/${orderId}`);
+}
+
+/** Physical products: the delivery address is collected on the checkout page, before paying. */
+export async function saveShipping(form: FormData) {
+  const orderId = Number(form.get("order"));
+  const member = await getMember();
+  if (!member || !Number.isInteger(orderId)) redirect("/account");
+  const s = (k: string) => String(form.get(k) || "").trim().slice(0, 300);
+  const p = await payload();
+  const order = await p.findByID({ collection: "orders", id: orderId, depth: 0, overrideAccess: true }).catch(() => null);
+  const mine = order && (typeof order.member === "object" ? order.member.id : order.member) === member.id;
+  if (!order || !mine || order.status === "paid") redirect("/account");
+  const shipping = { name: s("ship_name"), phone: s("ship_phone"), city: s("ship_city"), address: s("ship_address") };
+  // Keep what was typed even when something is wrong, so the buyer only fixes that field.
+  await p.update({ collection: "orders", id: orderId, data: { shipping: { ...shipping, status: "waiting" } }, overrideAccess: true });
+  const complete = shipping.name && shipping.city && shipping.address && validPhone(shipping.phone);
+  redirect(complete ? `/checkout/${orderId}` : withError(`/checkout/${orderId}`, "shipping"));
 }
