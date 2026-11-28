@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tooling
+.claude/
+
+# Payload local database and uploads (kept out of git)
+*.db
+*.db-*
+/media
