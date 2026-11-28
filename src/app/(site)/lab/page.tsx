@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Mark, type MarkName } from "@/components/Marks";
+import Image from "next/image";
+import { graduationProjects } from "@/lib/graduation";
 import { WorldTheme } from "@/components/story/WorldTheme";
 
 export const metadata: Metadata = { title: "مختبر توسّم", description: "برنامج للطلاب والخريجين السعوديين: نختار مشاريع واعدة، نرشد أصحابها، ونعرضها بأسمائهم." };
@@ -67,6 +69,33 @@ export default function LabPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Graduation projects */}
+      <section id="graduation" className="scroll-mt-20 px-6 py-24 md:px-[8vw] md:py-32">
+        <h2 className="info text-mute">مشاريع التخرج</h2>
+        {graduationProjects.length === 0 ? (
+          <div className="mt-6 max-w-3xl">
+            <p className="say-sm">أول مشاريع التخرج تُعرض هنا، بأسماء أصحابها.</p>
+            <p className="info mt-3 text-mute">نستقبل مشاريع تخرج من طلاب الجامعات السعودية في المسارات الأربعة. كل مشروع يُنشر بعد موافقة صاحبه، مع توضيح دور توسّم بدقة.</p>
+          </div>
+        ) : (
+          <ul className="mt-10 grid gap-x-8 gap-y-16 md:grid-cols-2">
+            {graduationProjects.map((g) => (
+              <li key={g.slug} data-reveal>
+                <div className="arch relative aspect-[3/4] overflow-hidden bg-soft">
+                  <Image src={g.images[0]} alt={`${g.title} — ${g.student}`} fill sizes="(min-width:768px) 46vw, 92vw" className="object-cover" />
+                </div>
+                <p className="say-sm mt-5">{g.title}</p>
+                <p className="info text-mute">
+                  {g.student} · {g.university} · {g.year.toLocaleString("ar-SA", { useGrouping: false })}
+                </p>
+                <p className="info mt-1">{g.idea}</p>
+                <p className="info mt-1 text-mute">دور توسّم: {g.twasmRole}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Rights and the first batch */}

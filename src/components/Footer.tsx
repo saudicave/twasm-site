@@ -14,6 +14,7 @@ export function Footer() {
             <Link className="hover:text-ink" href="/work">الأعمال</Link>
             <Link className="hover:text-ink" href="/#programs">الخدمات</Link>
             <Link className="hover:text-ink" href="/journal">تفكير</Link>
+            <Link className="hover:text-ink" href="/academy">الأكاديمية</Link>
             <Link className="hover:text-ink" href="/lab">المختبر</Link>
             <Link className="hover:text-ink" href="/about">عن توسّم</Link>
             <Link className="hover:text-ink" href="/contact">تواصل</Link>

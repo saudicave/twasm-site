@@ -9,6 +9,7 @@ const links = [
   { href: "/work", label: "الأعمال", match: "/work" },
   { href: "/#programs", label: "الخدمات", match: "/services" },
   { href: "/journal", label: "تفكير", match: "/journal" },
+  { href: "/academy", label: "الأكاديمية", match: "/academy" },
   { href: "/lab", label: "المختبر", match: "/lab" },
   { href: "/about", label: "عن توسّم", match: "/about" },
 ];

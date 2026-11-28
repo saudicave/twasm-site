@@ -7,43 +7,33 @@ export const metadata: Metadata = { title: "تفكير", description: "ما نت
 
 const ar = (n: number) => n.toLocaleString("ar-SA");
 
+/* Each article introduces itself by its one sentence that matters, not by a thumbnail. */
 export default function JournalIndex() {
-  const [lead, ...rest] = journal;
   return (
     <>
-      <header className="wrap pt-28 pb-14 md:pt-36 md:pb-20">
-        <p className="rise small-label">تفكير</p>
-        <h1 className="rise statement mt-4 max-w-[14ch]" style={{ ["--d" as string]: "0.08s" }}>
-          ما نتعلّمه ونحن نصنع.
-        </h1>
+      <header className="px-6 pt-32 pb-16 md:px-[8vw] md:pt-40 md:pb-24">
+        <h1 className="say rise">ما نتعلّمه ونحن نصنع.</h1>
+        <p className="info rise mt-3 max-w-xl text-mute" style={{ ["--d" as string]: "0.08s" }}>
+          مقالات قصيرة عن القرارات التي تقف خلف كل شكل.
+        </p>
       </header>
 
-      {/* Lead story, full bleed */}
-      <Link href={`/journal/${lead.slug}`} className="group relative block h-[80svh] min-h-[480px] overflow-hidden bg-black">
-        <Image src={lead.image} alt="" fill priority sizes="100vw" className="object-cover opacity-90 transition-transform duration-[1200ms] group-hover:scale-[1.03]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="wrap absolute inset-x-0 bottom-0 pb-12 text-white">
-          <p className="text-sm opacity-75">
-            {lead.tag} · {ar(lead.read)} دقائق قراءة
-          </p>
-          <h2 className="statement mt-3 max-w-[18ch]">{lead.title}</h2>
-        </div>
-      </Link>
-
-      <div className="wrap grid gap-x-6 gap-y-16 py-20 md:grid-cols-2 md:py-28">
-        {rest.map((j) => (
-          <Link key={j.slug} href={`/journal/${j.slug}`} className="group block" data-reveal>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]">
-              <Image src={j.image} alt="" fill sizes="(min-width:768px) 46vw, 92vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+      {journal.map((j, i) => (
+        <Link key={j.slug} href={`/journal/${j.slug}`} className={`group block ${i % 2 ? "bg-soft" : ""}`}>
+          <article className={`flex flex-col gap-10 px-6 py-20 md:items-center md:gap-16 md:px-[8vw] md:py-28 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
+            <div className="flex-1" data-reveal>
+              <p className="say-sm">«{j.quote}»</p>
+              <h2 className="info mt-8 font-medium group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.45em]">{j.title}</h2>
+              <p className="info text-mute">
+                {j.tag} · {ar(j.read)} دقائق قراءة · <span className="latin">{j.project}</span>
+              </p>
             </div>
-            <p className="mt-5 small-label">
-              {j.tag} · {ar(j.read)} دقائق قراءة
-            </p>
-            <h2 className="statement-sm mt-2">{j.title}</h2>
-            <p className="mt-3 line-clamp-2 leading-8 text-mute">{j.body}</p>
-          </Link>
-        ))}
-      </div>
+            <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(26vw,400px)]" data-reveal>
+              <Image src={j.image} alt="" fill sizes="(min-width:768px) 26vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.04]" />
+            </div>
+          </article>
+        </Link>
+      ))}
     </>
   );
 }
