@@ -714,6 +714,13 @@ export interface Order {
   currency?: string | null;
   status?: ('pending' | 'paid' | 'failed' | 'refunded') | null;
   moyasarPaymentId?: string | null;
+  shipping?: {
+    name?: string | null;
+    phone?: string | null;
+    city?: string | null;
+    address?: string | null;
+    status?: ('waiting' | 'shipped' | 'delivered') | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1365,6 +1372,15 @@ export interface OrdersSelect<T extends boolean = true> {
   currency?: T;
   status?: T;
   moyasarPaymentId?: T;
+  shipping?:
+    | T
+    | {
+        name?: T;
+        phone?: T;
+        city?: T;
+        address?: T;
+        status?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

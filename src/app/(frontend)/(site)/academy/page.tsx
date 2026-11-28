@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { topics, books, lessons } from "@/lib/academy";
+import Image from "next/image";
+import { topics } from "@/lib/academy";
+import { getAcademy } from "@/lib/cms";
 import { WorldTheme } from "@/components/story/WorldTheme";
 
 export const metadata: Metadata = {
@@ -8,7 +10,11 @@ export const metadata: Metadata = {
   description: "مكتبة دقيقة في استراتيجية العلامات التجارية وإدارتها وتصميمها: كتب ومقالات تعليمية.",
 };
 
-export default function Academy() {
+const live = !process.env.PAGES_BASE_PATH; // sign-in and payments exist only on the server-hosted site
+const accessLabel = (a: string, price: number) => (a === "free" ? "مجانية" : a === "purchase" ? `${price.toLocaleString("ar-SA")} ر.س` : "ضمن الاشتراك");
+
+export default async function Academy() {
+  const { books, lessons, courses } = await getAcademy();
   return (
     <>
       <WorldTheme bg="#1e1e1c" ink="#e7e3de" />
@@ -43,8 +49,13 @@ export default function Academy() {
         ) : (
           <ul className="mt-8 grid gap-8 md:grid-cols-3">
             {books.map((b) => (
-              <li key={b.slug}>
-                <p className="say-sm">{b.title}</p>
+              <li key={b.id}>
+                {b.cover && (
+                  <div className="relative mb-4 aspect-[2/3] w-32 overflow-hidden">
+                    <Image src={b.cover} alt="" fill sizes="128px" className="object-cover" />
+                  </div>
+                )}
+                <p className="say-sm">{b.link ? <a href={b.link} target="_blank" rel="noopener noreferrer">{b.title}</a> : b.title}</p>
                 <p className="info text-mute">{b.author}</p>
                 <p className="info mt-2">{b.note}</p>
               </li>
@@ -61,9 +72,9 @@ export default function Academy() {
           <ul className="mt-8 space-y-8">
             {lessons.map((l) => (
               <li key={l.slug} className="border-t border-ink pt-5">
-                <p className="say-sm">{l.title}</p>
+                <p className="say-sm">{live ? <Link href={`/academy/learn/${l.slug}`} className="hover:underline hover:underline-offset-[0.4em]">{l.title}</Link> : l.title}</p>
                 <p className="info text-mute">
-                  {l.topic} · {l.level} · {l.minutes.toLocaleString("ar-SA")} دقيقة
+                  {[l.topic, l.level, l.minutes ? `${l.minutes.toLocaleString("ar-SA")} دقيقة` : ""].filter(Boolean).join(" · ")}
                 </p>
                 <p className="info mt-1">{l.summary}</p>
               </li>
@@ -73,11 +84,38 @@ export default function Academy() {
       </section>
 
       <section className="bg-[#0e4b3b] px-6 py-24 text-[#e7e3de] md:px-[8vw] md:py-32">
-        <p className="say">الدورات للمشتركين.</p>
-        <p className="info mt-4 max-w-xl text-[#e7e3de]/75">برامج تطبيقية بإشراف فريق توسّم. التسجيل والاشتراك يفتحان قريبًا.</p>
-        <Link href="/contact" className="btn mt-10 !bg-[#e7e3de] !text-[#0e4b3b]">
-          أخبرني عند الافتتاح
-        </Link>
+        <p className="say">الدورات.</p>
+        {live && courses.length > 0 ? (
+          <>
+            <ul className="mt-12 grid gap-x-12 md:grid-cols-2">
+              {courses.map((c) => (
+                <li key={c.slug} data-reveal>
+                  <Link href={`/academy/courses/${c.slug}`} className="group block py-4">
+                    <span className="say-sm block group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.4em]">{c.title}</span>
+                    <span className="info block text-[#e7e3de]/70">
+                      {[c.level, accessLabel(c.access, c.price)].filter(Boolean).join(" · ")}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-12 flex flex-wrap gap-3">
+              <Link href="/academy/plans" className="btn !bg-[#e7e3de] !text-[#0e4b3b]">
+                خطط الاشتراك
+              </Link>
+              <Link href="/account" className="btn btn-ghost !border-[#e7e3de]/40 !text-[#e7e3de]">
+                حسابي
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="info mt-4 max-w-xl text-[#e7e3de]/75">برامج تطبيقية بإشراف فريق توسّم. التسجيل والاشتراك يفتحان قريبًا.</p>
+            <Link href="/contact" className="btn mt-10 !bg-[#e7e3de] !text-[#0e4b3b]">
+              أخبرني عند الافتتاح
+            </Link>
+          </>
+        )}
       </section>
     </>
   );

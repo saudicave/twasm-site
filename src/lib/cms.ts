@@ -132,3 +132,26 @@ export async function getArticles(): Promise<SiteArticle[]> {
 export async function getArticle(slug: string) {
   return (await getArticles()).find((a) => a.slug === slug);
 }
+
+/** Academy library for the public academy page. Empty on the static build. */
+export async function getAcademy() {
+  const payload = await cms();
+  if (!payload) return { books: [], lessons: [], courses: [] };
+  const [books, lessons, courses] = await Promise.all([
+    payload.find({ collection: "books", limit: 60, depth: 1 }),
+    payload.find({ collection: "lessons", limit: 60, sort: "-createdAt", depth: 0, select: { title: true, slug: true, topic: true, level: true, minutes: true, summary: true } }),
+    payload.find({ collection: "courses", limit: 60, depth: 1, select: { title: true, slug: true, summary: true, access: true, price: true, level: true, topic: true, cover: true } }),
+  ]);
+  return {
+    books: books.docs.map((b) => ({ id: b.id, title: b.title, author: b.author ?? "", note: b.note ?? "", link: b.link ?? "", cover: mediaUrl(b.cover) })),
+    lessons: lessons.docs.map((l) => ({ slug: l.slug, title: l.title, topic: l.topic ?? "", level: l.level ?? "", minutes: l.minutes ?? 0, summary: l.summary ?? "" })),
+    courses: courses.docs.map((c) => ({ slug: c.slug, title: c.title, summary: c.summary ?? "", access: c.access ?? "subscription", price: c.price ?? 0, level: c.level ?? "", cover: mediaUrl(c.cover) })),
+  };
+}
+
+export async function getProducts() {
+  const payload = await cms();
+  if (!payload) return [];
+  const { docs } = await payload.find({ collection: "products", where: { active: { equals: true } }, limit: 100, depth: 1, sort: "-createdAt" });
+  return docs.map((p) => ({ id: p.id, slug: p.slug, title: p.title, summary: p.summary ?? "", price: p.price, kind: p.kind ?? "digital", cover: mediaUrl(p.cover) }));
+}

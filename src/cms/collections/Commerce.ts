@@ -33,8 +33,9 @@ export const Courses: CollectionConfig = {
       label: "الدروس (اسحب للترتيب)",
       fields: [
         { name: "title", type: "text", label: "عنوان الدرس", required: true },
-        { name: "video", type: "upload", relationTo: "files", label: "فيديو الدرس (خاص)" },
-        { name: "content", type: "richText", label: "المحتوى" },
+        // Hidden from the public API: the site shows them only after checking the member's access.
+        { name: "video", type: "upload", relationTo: "files", label: "فيديو الدرس (خاص)", access: { read: isTeam } },
+        { name: "content", type: "richText", label: "المحتوى", access: { read: isTeam } },
         { name: "preview", type: "checkbox", label: "معاينة مجانية" },
         { name: "minutes", type: "number", label: "المدة بالدقائق" },
       ],
@@ -98,7 +99,7 @@ export const Products: CollectionConfig = {
     { type: "row", fields: [price(), { name: "kind", type: "select", label: "النوع", defaultValue: "digital", options: [{ label: "رقمي", value: "digital" }, { label: "مادي", value: "physical" }] }] },
     imageField("cover", "الصورة الرئيسية", true),
     imagesField("gallery", "صور إضافية", 0),
-    { name: "file", type: "upload", relationTo: "files", label: "الملف الرقمي (يُرسل بعد الدفع)", admin: { condition: (_: unknown, d: { kind?: string }) => d?.kind === "digital" } },
+    { name: "file", type: "upload", relationTo: "files", label: "الملف الرقمي (يُرسل بعد الدفع)", access: { read: isTeam }, admin: { condition: (_: unknown, d: { kind?: string }) => d?.kind === "digital" } },
     { name: "stock", type: "number", label: "المخزون", admin: { condition: (_: unknown, d: { kind?: string }) => d?.kind === "physical" } },
     { name: "active", type: "checkbox", label: "معروض للبيع", defaultValue: true },
     slugField("title"),
@@ -138,6 +139,26 @@ export const Orders: CollectionConfig = {
         { label: "مسترجع", value: "refunded" },
       ],
     },
-    { name: "moyasarPaymentId", type: "text", label: "رقم عملية ميسّر", admin: { readOnly: true } },
+    { name: "moyasarPaymentId", type: "text", label: "رقم عملية ميسّر", unique: true, index: true, admin: { readOnly: true } },
+    {
+      name: "shipping",
+      type: "group",
+      label: "التوصيل (للمنتجات المادية)",
+      fields: [
+        { type: "row", fields: [{ name: "name", type: "text", label: "الاسم" }, { name: "phone", type: "text", label: "الجوال" }] },
+        { type: "row", fields: [{ name: "city", type: "text", label: "المدينة" }, { name: "address", type: "textarea", label: "العنوان" }] },
+        {
+          name: "status",
+          type: "select",
+          label: "حالة الشحن",
+          defaultValue: "waiting",
+          options: [
+            { label: "بانتظار التجهيز", value: "waiting" },
+            { label: "تم الشحن", value: "shipped" },
+            { label: "تم التسليم", value: "delivered" },
+          ],
+        },
+      ],
+    },
   ],
 };

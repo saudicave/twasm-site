@@ -22,23 +22,23 @@ export const Members: CollectionConfig = {
       type: "collapsible",
       label: "الاشتراك",
       fields: [
-        { name: "plan", type: "relationship", relationTo: "plans", label: "الخطة", access: { update: isTeam } },
+        { name: "plan", type: "relationship", relationTo: "plans", label: "الخطة", access: { create: isTeam, update: isTeam } },
         {
           name: "subscriptionStatus",
           type: "select",
           label: "الحالة",
           defaultValue: "none",
-          access: { update: isTeam },
+          access: { create: isTeam, update: isTeam },
           options: [
             { label: "بدون اشتراك", value: "none" },
             { label: "فعّال", value: "active" },
             { label: "منتهي", value: "expired" },
           ],
         },
-        { name: "subscriptionEnds", type: "date", label: "ينتهي في", access: { update: isTeam } },
+        { name: "subscriptionEnds", type: "date", label: "ينتهي في", access: { create: isTeam, update: isTeam } },
       ],
     },
-    { name: "courses", type: "relationship", relationTo: "courses", hasMany: true, label: "دورات مشتراة", access: { update: isTeam } },
-    { name: "products", type: "relationship", relationTo: "products", hasMany: true, label: "منتجات مشتراة", access: { update: isTeam } },
+    { name: "courses", type: "relationship", relationTo: "courses", hasMany: true, label: "دورات مشتراة", access: { create: isTeam, update: isTeam } },
+    { name: "products", type: "relationship", relationTo: "products", hasMany: true, label: "منتجات مشتراة", access: { create: isTeam, update: isTeam } },
   ],
 };

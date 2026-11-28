@@ -5,11 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
 
+// The store and accounts need the server; the static (GitHub Pages) copy hides them.
+const live = !process.env.NEXT_PUBLIC_BASE_PATH;
+
 const links = [
   { href: "/work", label: "الأعمال", match: "/work" },
   { href: "/#programs", label: "الخدمات", match: "/services" },
   { href: "/journal", label: "تفكير", match: "/journal" },
   { href: "/academy", label: "الأكاديمية", match: "/academy" },
+  ...(live ? [{ href: "/store", label: "المتجر", match: "/store" }] : []),
   { href: "/lab", label: "المختبر", match: "/lab" },
   { href: "/about", label: "عن توسّم", match: "/about" },
 ];
@@ -75,6 +79,14 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+            {live && (
+              <Link href="/account" aria-label="حسابي" className="grid h-10 w-10 place-items-center opacity-80 transition-opacity hover:opacity-100">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+                </svg>
+              </Link>
+            )}
             <Link href="/contact" className="btn hidden !min-h-10 !px-5 text-sm md:inline-flex">
               ابدأ مشروعك
             </Link>
