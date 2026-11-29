@@ -742,3 +742,81 @@ html.no-loader .arch-loader {
   width: 100% !important;
   min-height: 70svh;
 }
+
+/* ---------- Inside the cave: each panel reveals itself as you reach it ---------- */
+.wall-panel .ww {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.wall-panel .ww > span {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 1.1s var(--ease-stone);
+  transition-delay: calc(var(--i) * 80ms);
+}
+.wall-panel.is-in .ww > span {
+  transform: none;
+}
+.wall-panel .fade {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateX(18px);
+  transition: opacity 1.2s var(--ease-stone) 0.35s, filter 1.2s var(--ease-stone) 0.35s, transform 1.2s var(--ease-stone) 0.35s;
+}
+.wall-panel.is-in .fade {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.wall-panel.is-in .fade.opacity-70 {
+  opacity: 0.7;
+}
+/* The cave mark is drawn line by line, as if traced into the rock */
+.wall-mark path,
+.wall-mark circle,
+.wall-mark line,
+.wall-mark polyline {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  transition: stroke-dashoffset 1.8s var(--ease-stone) 0.15s;
+}
+.wall-panel.is-in .wall-mark path,
+.wall-panel.is-in .wall-mark circle,
+.wall-panel.is-in .wall-mark line,
+.wall-panel.is-in .wall-mark polyline {
+  stroke-dashoffset: 0;
+}
+/* A quiet hint to keep walking, and to go down at the end */
+.wall-panel.is-in .wall-hint {
+  animation: wall-hint 2.4s var(--ease-stone) 1.2s infinite;
+  transform-origin: left;
+}
+@keyframes wall-hint {
+  0%, 100% { transform: scaleX(0.35); opacity: 0.5; }
+  50% { transform: scaleX(1); opacity: 1; }
+}
+.wall-panel.is-in .wall-down {
+  animation: wall-down 2s var(--ease-stone) 1.4s infinite;
+}
+@keyframes wall-down {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-panel .ww > span,
+  .wall-panel .fade,
+  .wall-mark * {
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .wall-hint,
+  .wall-down {
+    animation: none !important;
+  }
+}

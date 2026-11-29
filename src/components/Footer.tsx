@@ -28,6 +28,7 @@ export async function Footer() {
           <Link className={a} href="/#programs">الخدمات</Link>
           <Link className={a} href="/journal">تفكير</Link>
           <Link className={a} href="/lab">المختبر</Link>
+          <Link className={a} href="/dadan">اكتب اسمك بخط دادان</Link>
           <Link className={a} href="/about">عن توسّم</Link>
         </nav>
         <nav aria-label="الأكاديمية والمتجر" className={col}>

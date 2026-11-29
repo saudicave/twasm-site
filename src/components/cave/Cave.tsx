@@ -9,7 +9,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
 import { Engraving } from "@/components/Engraving";
 import { ArchDoor } from "@/components/story/ArchDoor";
@@ -107,6 +107,21 @@ export function Entrance() {
   );
 }
 
+/** A line whose words rise one by one from behind a hidden edge (Arabic stays joined: words, never letters). */
+function Rise({ text, className = "", as: Tag = "p" }: { text: string; className?: string; as?: "p" | "h2" }) {
+  return (
+    <Tag className={className} aria-label={text}>
+      {text.split(" ").map((w, i) => (
+        <Fragment key={i}>
+          <span className="ww" aria-hidden="true">
+            <span style={{ ["--i" as string]: i }}>{w}</span>
+          </span>{" "}
+        </Fragment>
+      ))}
+    </Tag>
+  );
+}
+
 /* 2 · Inside. You walk along the cave wall: who we are, panel by panel, from the right
    (where reading and the light begin), past the long carved wall, then down to the work. */
 const pillars: { title: string; text: string; mark: MarkName }[] = [
@@ -130,12 +145,20 @@ export function Inside() {
     // The daylight behind you fades as you go deeper.
     tl.to(".wall-daylight", { opacity: 0.15, duration: 1, ease: "none" }, 0);
     // The light crosses the carved wall while it passes in front of you.
+    // Each panel reveals itself once it is well inside the view: words rise, the line clears, the mark draws.
+    const panels = Array.from(el.querySelectorAll<HTMLElement>(".wall-panel"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-in")),
+      { threshold: 0.45 },
+    );
+    panels.forEach((p) => io.observe(p));
     tl.eventCallback("onUpdate", () => {
       const r = wall.getBoundingClientRect();
       // 0 as the wall's far end enters from the left, 1 once it has passed you on the right
       const p = (r.left + r.width) / (window.innerWidth + r.width);
       light.current(Math.min(1, Math.max(0, (p - 0.1) / 0.6)));
     });
+    return () => io.disconnect();
   });
 
   const panel = "wall-panel flex h-full shrink-0 flex-col justify-center px-[8vw]";
@@ -149,44 +172,46 @@ export function Inside() {
         />
         <div className="wall-track relative flex h-full w-max will-change-transform">
           <div className={`${panel} w-[100vw]`}>
-            <p className="say max-w-[14ch]">هنا تولد العلامات.</p>
-            <p className="info cave-mute mt-6 max-w-xl">
+            <Rise as="p" className="say max-w-[14ch]" text="هنا تولد العلامات." />
+            <p className="fade info cave-mute mt-6 max-w-xl">
               توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها، للجهات التي تريد أن تكون الأولى في مكانها، لا واحدة من كثيرين.
             </p>
-            <p className="info cave-mute mt-12 flex items-center gap-3 opacity-70" aria-hidden="true">
+            <p className="fade info cave-mute mt-12 flex items-center gap-3 opacity-70" aria-hidden="true">
               <span>تابع</span>
-              <span className="inline-block h-px w-16 bg-current" />
+              <span className="wall-hint inline-block h-px w-16 bg-current" />
             </p>
           </div>
 
           {pillars.map((p) => (
             <div key={p.title} className={`${panel} w-[78vw] md:w-[52vw]`}>
-              <div className="wall-depth mb-10 w-[clamp(64px,8vw,120px)] text-[#d7ccb8]/80">
+              <div className="wall-depth wall-mark mb-10 w-[clamp(64px,8vw,120px)] text-[#d7ccb8]/80">
                 <Mark name={p.mark} className="h-full w-full" />
               </div>
-              <p className="say">{p.title}</p>
-              <p className="info cave-mute mt-4 max-w-md">{p.text}</p>
+              <Rise as="p" className="say" text={p.title} />
+              <p className="fade info cave-mute mt-4 max-w-md">{p.text}</p>
             </div>
           ))}
 
           {/* The long wall: the name and what we are, cut in the rock script of AlUla */}
-          <div className="flex h-full shrink-0 items-center px-[4vw]">
+          <div className="flex h-full shrink-0 flex-col justify-center px-[4vw]">
             <div className="wall-carving h-[62svh] w-[150vw] overflow-hidden rounded-[22px] md:w-[110vw]">
               <Engraving
                 text={"توسم\nوكالة ابداعية صنعت في السعودية"}
                 height={420}
-                stone="#2a2825"
                 sweep="manual"
                 caps={[0.34, 0.12]}
                 control={(set) => (light.current = set)}
                 label="نقش بالخط الدادني: توسّم، وكالة إبداعية صُنعت في السعودية"
               />
             </div>
+            <Link href="/dadan" className="info cave-link mt-6 w-fit">
+              هذا خط دادان. اكتب اسمك به
+            </Link>
           </div>
 
           <div className={`${panel} w-[90vw] md:w-[60vw]`}>
-            <p className="say max-w-[12ch]">والآن، ما صنعناه.</p>
-            <p className="info cave-mute mt-6" aria-hidden="true">
+            <Rise as="p" className="say max-w-[12ch]" text="والآن، ما صنعناه." />
+            <p className="fade wall-down info cave-mute mt-6" aria-hidden="true">
               ↓
             </p>
           </div>

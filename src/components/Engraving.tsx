@@ -38,10 +38,11 @@ type Props = {
 };
 
 // The light's path: from a grazing, almost dark angle to a clear raking light.
-const DARK = { azimuth: 338, elevation: 4, k: 0.3 };
+const DARK = { azimuth: 336, elevation: 9, k: 0.6 }; // dim, but the carving can already be made out
 const LIT = { azimuth: 300, elevation: 34, k: 1.55 };
-const LIGHT_RGB = [1, 0.93, 0.82]; // warm daylight from the opening
-const GAIN = 2.1; // lit stone reads clearly brighter than the rock around it
+const LIGHT_RGB = [1, 1, 1]; // neutral daylight: no warm cast, nothing coppery
+/** A neutral, matte stone of balanced depth (like honed basalt): neither pale nor dark, never warm. */
+export const SANDSTONE = "#545456";
 
 const hex = (c: string) => {
   const n = parseInt(c.replace("#", ""), 16);
@@ -60,14 +61,15 @@ function grain(w: number, h: number, scale: number) {
     [0.004, 0.55],
     [0.012, 0.28],
     [0.035, 0.12],
-    [0.09, 0.05],
+    [0.09, 0.07],
+    [0.22, 0.04],
   ];
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let v = 0;
       for (const [f, a] of octaves) {
-        // stretched horizontally, like sedimentary stone
-        const fx = (x / scale) * f * 0.45;
+        // nearly even grain, only faintly bedded, so it reads as stone and never as brushed metal
+        const fx = (x / scale) * f * 0.85;
         const fy = (y / scale) * f;
         const x0 = Math.floor(fx), y0 = Math.floor(fy);
         const tx = smooth(fx - x0), ty = smooth(fy - y0);
@@ -108,7 +110,7 @@ function blur(src: Float32Array, w: number, h: number, r: number) {
   return a;
 }
 
-export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep = "scroll", start = "top 90%", end = "center 40%", className = "", label, control, caps = [0.2, 0.075] }: Props) {
+export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep = "scroll", start = "top 90%", end = "center 40%", className = "", label, control, caps = [0.2, 0.075] }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -118,6 +120,8 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
     const state = { ...DARK };
     let surface: { w: number; h: number; nx: Float32Array; ny: Float32Array; nz: Float32Array; fall: Float32Array; img: ImageData } | null = null;
     const base = hex(stone);
+    const lightness = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
+    const GAIN = Math.min(2.1, Math.max(1.05, 1.05 + (0.45 - lightness) * 3));
     let disposed = false;
 
     const paint = () => {
@@ -128,7 +132,7 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
       const lx = Math.cos(el) * Math.cos(az), ly = Math.cos(el) * Math.sin(az), lz = Math.sin(el);
       const d = img.data;
       const r0 = base[0] * LIGHT_RGB[0] * 255 * GAIN, g0 = base[1] * LIGHT_RGB[1] * 255 * GAIN, b0 = base[2] * LIGHT_RGB[2] * 255 * GAIN;
-      const ar = base[0] * 255 * 0.16, ag = base[1] * 255 * 0.16, ab = base[2] * 255 * 0.16;
+      const ar = base[0] * 255 * 0.22, ag = base[1] * 255 * 0.22, ab = base[2] * 255 * 0.22;
       for (let i = 0, j = 0; i < w * h; i++, j += 4) {
         const lum = Math.max(0, nx[i] * lx + ny[i] * ly + nz[i] * lz) * state.k * fall[i];
         d[j] = ar + r0 * lum;
@@ -195,7 +199,7 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
       const soft = blur(raw, w, h, Math.max(1, Math.round(4 * scale)));
       const g = grain(w, h, scale);
       const hgt = new Float32Array(w * h);
-      for (let i = 0; i < w * h; i++) hgt[i] = -0.9 * soft[i] + 0.22 * g[i];
+      for (let i = 0; i < w * h; i++) hgt[i] = -0.9 * soft[i] + 0.1 * g[i];
 
       // 3. Normals from the height map, and the light's falloff from the opening (upper right).
       const strength = 14 * scale;

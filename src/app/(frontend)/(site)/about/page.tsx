@@ -53,7 +53,7 @@ export default async function About() {
         </div>
         <div className="md:col-span-5">
           <div className="arch relative aspect-[3/4] overflow-hidden bg-soft">
-            <Image src={img("jeddah-villa", 8)} alt="" fill priority sizes="(min-width:768px) 40vw, 92vw" className="object-cover" />
+            <Image src={img("mh", 7)} alt="" fill priority sizes="(min-width:768px) 40vw, 92vw" className="object-cover" />
           </div>
         </div>
       </header>

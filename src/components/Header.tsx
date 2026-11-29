@@ -115,6 +115,7 @@ export function Header() {
           })}
           <div className="menu-item mt-10 flex gap-6 text-[0.95rem] text-[#b7b3ac]" style={{ ["--i" as string]: links.length + 1 }}>
             <Link href="/academy" onClick={() => setOpen(false)}>الأكاديمية</Link>
+            <Link href="/dadan" onClick={() => setOpen(false)}>خط دادان</Link>
             {!process.env.NEXT_PUBLIC_BASE_PATH && (
               <Link href="/store" onClick={() => setOpen(false)}>
                 المتجر

@@ -14,7 +14,7 @@ export function NotFoundView() {
         <Logo className="h-12 w-auto" arch="#d7ccb8" />
       </Link>
       <div className="arch h-[min(46svh,420px)] w-[min(60vw,280px)] overflow-hidden rounded-[22px]">
-        <Engraving path={closedArch} height={1500} stone="#2a2825" sweep="once" label="قوس مغلق محفور في الصخر" />
+        <Engraving path={closedArch} height={1500} sweep="once" label="قوس مغلق محفور في الصخر" />
       </div>
       <h1 className="say mt-12">هذا الطريق لم يُنحت بعد.</h1>
       <nav aria-label="طرق مفتوحة" className="info mt-8 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[#b7b3ac]">

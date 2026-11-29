@@ -3,7 +3,7 @@
  * "Old North Arabian", U+10A80–U+10A9F), letter by letter. It is a
  * transliteration used as an engraved ornament, not a translation.
  */
-const map: Record<string, number> = {
+export const dadanMap: Record<string, number> = {
   "ه": 0x10a80, "ل": 0x10a81, "ح": 0x10a82, "م": 0x10a83, "ق": 0x10a84, "و": 0x10a85, "ؤ": 0x10a85,
   "ش": 0x10a86, "ر": 0x10a87, "ب": 0x10a88, "ت": 0x10a89, "ة": 0x10a89, "س": 0x10a8a, "ك": 0x10a8b,
   "ن": 0x10a8c, "خ": 0x10a8d, "ص": 0x10a8e, "ف": 0x10a90, "ا": 0x10a91, "أ": 0x10a91, "إ": 0x10a91,
@@ -14,9 +14,17 @@ const map: Record<string, number> = {
 export function toDadan(text: string) {
   let out = "";
   for (const ch of text) {
-    if (map[ch]) out += String.fromCodePoint(map[ch]);
+    if (dadanMap[ch]) out += String.fromCodePoint(dadanMap[ch]);
     else if (ch === " ") out += " ";
     // diacritics, punctuation and Latin are dropped: the old script had none
   }
   return out;
 }
+
+/** The alphabet as a list for the dictionary page: each Arabic letter and its Dadanitic counterpart. */
+export const dadanAlphabet: { ar: string; glyph: string; name: string }[] = [
+  ["ا", "ألف"], ["ب", "باء"], ["ت", "تاء"], ["ث", "ثاء"], ["ج", "جيم"], ["ح", "حاء"], ["خ", "خاء"],
+  ["د", "دال"], ["ذ", "ذال"], ["ر", "راء"], ["ز", "زاي"], ["س", "سين"], ["ش", "شين"], ["ص", "صاد"],
+  ["ض", "ضاد"], ["ط", "طاء"], ["ظ", "ظاء"], ["ع", "عين"], ["غ", "غين"], ["ف", "فاء"], ["ق", "قاف"],
+  ["ك", "كاف"], ["ل", "لام"], ["م", "ميم"], ["ن", "نون"], ["ه", "هاء"], ["و", "واو"], ["ي", "ياء"],
+].map(([ar, name]) => ({ ar, name, glyph: String.fromCodePoint(dadanMap[ar]) }));

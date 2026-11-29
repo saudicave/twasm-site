@@ -33,7 +33,7 @@ import type { StoryBlock } from "@/components/story/Blocks";
 export type SiteProject = Project & { cover?: string; featured?: boolean; order?: number; story?: StoryBlock[] };
 
 // Built-in order and home selection, used when there is no database (GitHub Pages).
-const staticOrder = ["mh", "caracal", "jeddah-villa", "urwa", "wahed", "villa-27", "velide", "charbull"];
+const staticOrder = ["mh", "caracal", "urwa", "wahed", "velide", "charbull"];
 const staticFeatured = ["mh", "caracal", "urwa", "wahed"];
 const builtIn = (): SiteProject[] =>
   [...staticProjects]

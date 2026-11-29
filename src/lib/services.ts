@@ -135,30 +135,6 @@ export const services: Service[] = [
     work: ["wahed", "caracal", "velide"],
     cover: ["wahed", 9],
   },
-  {
-    slug: "place",
-    name: "مكان",
-    line: "علامتك، حين تُبنى.",
-    mark: "arch",
-    intro: "قبل أن يوضع حجر، نريك المكان كما سيكون: الكتلة، والخامة، والضوء في كل ساعة. ثم نحمل الهوية إلى الجدران والمداخل.",
-    signals: ["عندك مشروع عقاري يحتاج تصوّرًا مقنعًا.", "تريد أن تختبر الخامات والضوء قبل التنفيذ.", "تحتاج هوية بيئية لمبنى أو مقر."],
-    steps: [
-      { title: "الفكرة", text: "نقرأ المخطط والموقع والطابع المعماري." },
-      { title: "النموذج", text: "نموذج ثلاثي الأبعاد دقيق بالخامات الحقيقية." },
-      { title: "الضوء", text: "نختبر المكان نهارًا وغسقًا وليلًا." },
-      { title: "العرض", text: "لقطات وأفلام جاهزة للتسويق والاعتماد." },
-    ],
-    deliverables: [
-      { title: "النموذج ثلاثي الأبعاد", mark: "depth" },
-      { title: "لقطات خارجية", mark: "arch" },
-      { title: "لقطات داخلية", mark: "light" },
-      { title: "دراسة الخامات", mark: "root" },
-      { title: "الهوية البيئية", mark: "signal" },
-      { title: "فيلم المشروع", mark: "flow" },
-    ],
-    work: ["jeddah-villa", "villa-27"],
-    cover: ["jeddah-villa", 10],
-  },
 ];
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);

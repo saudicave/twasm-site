@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { img, type Project } from "@/lib/projects";
 import { asset } from "@/lib/asset";
 import { Curtain, Runner, Poses } from "./signature";
-import { Film, Decompose, Transform, Zoom, Fan, Trail, Stamp, Walkthrough, Slats, Gallery, type Chapter } from "./scenes";
+import { Film, Decompose, Transform, Zoom, Fan, Trail, Stamp, Gallery, type Chapter } from "./scenes";
 
 const shots = (p: Project, ns: number[]) => ns.map((n) => ({ src: img(p.slug, n), caption: p.captions?.[n - 1] }));
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -145,34 +145,6 @@ const scripts: Record<string, (p: Project) => ReactNode> = {
       <Opening p={p} image={img(p.slug, 2)} />
       <Idea p={p} />
       <Stamp images={range(1, 9).filter((n) => n !== 2).map((n) => img(p.slug, n))} captions={p.captions?.filter((_, i) => i !== 1)} title="كل قطعة تحمل الختم." alt="تشاربول" />
-      <Credits p={p} />
-    </>
-  ),
-
-  /* Jeddah Villa — the same house through a day, then a walk inside */
-  "jeddah-villa": (p) => (
-    <>
-      <H1 p={p} />
-      <Transform
-        mode="fade"
-        before={img(p.slug, 1)}
-        after={img(p.slug, 10)}
-        beats={["01", "نهار صريح", "02", "غسق هادئ"]}
-        alt={["الواجهة نهارًا", "الواجهة نفسها عند الغسق"]}
-        frame="aspect-[3/2] w-[min(88vw,120svh)]"
-      />
-      <Idea p={p} />
-      <Walkthrough images={range(2, 9).map((n) => img(p.slug, n))} captions={p.captions!.slice(1, 9)} title="من الشارع، إلى الداخل." />
-      <Credits p={p} />
-    </>
-  ),
-
-  /* Villa 27 — three views revealed through the house's own timber fins */
-  "villa-27": (p) => (
-    <>
-      <H1 p={p} />
-      <Slats images={range(1, 3).map((n) => img(p.slug, n))} captions={p.captions!} title={p.title} />
-      <Idea p={p} />
       <Credits p={p} />
     </>
   ),
