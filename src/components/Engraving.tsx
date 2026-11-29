@@ -118,7 +118,7 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
     if (!canvas) return;
     const ctx = canvas.getContext("2d")!;
     const state = { ...DARK };
-    let surface: { w: number; h: number; nx: Float32Array; ny: Float32Array; nz: Float32Array; fall: Float32Array; img: ImageData } | null = null;
+    let surface: { w: number; h: number; nx: Float32Array; ny: Float32Array; nz: Float32Array; fall: Float32Array; cut: Float32Array; depth: number; img: ImageData } | null = null;
     const base = hex(stone);
     const lightness = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
     const GAIN = Math.min(2.1, Math.max(1.05, 1.05 + (0.45 - lightness) * 3));
@@ -126,19 +126,35 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
 
     const paint = () => {
       if (!surface) return;
-      const { w, h, nx, ny, nz, fall, img } = surface;
+      const { w, h, nx, ny, nz, fall, cut, depth, img } = surface;
       const az = (state.azimuth * Math.PI) / 180;
       const el = (state.elevation * Math.PI) / 180;
       const lx = Math.cos(el) * Math.cos(az), ly = Math.cos(el) * Math.sin(az), lz = Math.sin(el);
+      // Cast shadow: the rim nearest the light throws a shadow down into the cut. Its length grows
+      // as the light gets lower; we look back toward the light to see if the rim is in the way.
+      const len2 = Math.hypot(lx, ly) || 1;
+      const reach = Math.min(depth * 3, depth / Math.tan(Math.max(el, 0.08)));
+      const ox = Math.round((lx / len2) * reach), oy = Math.round((ly / len2) * reach);
       const d = img.data;
       const r0 = base[0] * LIGHT_RGB[0] * 255 * GAIN, g0 = base[1] * LIGHT_RGB[1] * 255 * GAIN, b0 = base[2] * LIGHT_RGB[2] * 255 * GAIN;
-      const ar = base[0] * 255 * 0.22, ag = base[1] * 255 * 0.22, ab = base[2] * 255 * 0.22;
-      for (let i = 0, j = 0; i < w * h; i++, j += 4) {
-        const lum = Math.max(0, nx[i] * lx + ny[i] * ly + nz[i] * lz) * state.k * fall[i];
-        d[j] = ar + r0 * lum;
-        d[j + 1] = ag + g0 * lum;
-        d[j + 2] = ab + b0 * lum;
-        d[j + 3] = 255;
+      const ar = base[0] * 255 * 0.2, ag = base[1] * 255 * 0.2, ab = base[2] * 255 * 0.2;
+      for (let y = 0, i = 0, j = 0; y < h; y++) {
+        const sy = Math.min(h - 1, Math.max(0, y + oy)) * w;
+        for (let x = 0; x < w; x++, i++, j += 4) {
+          let lum = Math.max(0, nx[i] * lx + ny[i] * ly + nz[i] * lz) * state.k * fall[i];
+          const c = cut[i];
+          if (c > 0.02) {
+            // Inside the cut less light reaches the floor (matte stone, no shine)...
+            lum *= 1 - 0.45 * c;
+            // ...and where the rim toward the light stands higher, the floor is in its shadow.
+            const rim = cut[sy + Math.min(w - 1, Math.max(0, x + ox))];
+            if (rim < c) lum *= 1 - 0.85 * Math.min(1, (c - rim) * 1.6);
+          }
+          d[j] = ar + r0 * lum;
+          d[j + 1] = ag + g0 * lum;
+          d[j + 2] = ab + b0 * lum;
+          d[j + 3] = 255;
+        }
       }
       ctx.putImageData(img, 0, 0);
     };
@@ -200,14 +216,14 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
 
       // 2. Height = surface − cut (softened walls) + grain.
       // The chisel slope follows the size of the letters, so small lines stay crisp.
-      const radius = Number.isFinite(smallest) ? Math.max(1, Math.round(smallest * 0.028)) : Math.max(1, Math.round(4 * scale));
+      const radius = Number.isFinite(smallest) ? Math.max(1, Math.round(smallest * 0.02)) : Math.max(1, Math.round(4 * scale));
       const soft = blur(raw, w, h, radius);
       const g = grain(w, h, scale);
       const hgt = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) hgt[i] = -0.9 * soft[i] + 0.1 * g[i];
 
       // 3. Normals from the height map, and the light's falloff from the opening (upper right).
-      const strength = 19 * scale; // deeper walls to the cut
+      const strength = 11 * scale; // walls of the cut: firm but not glossy
       const nx = new Float32Array(w * h), ny = new Float32Array(w * h), nz = new Float32Array(w * h), fall = new Float32Array(w * h);
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -225,7 +241,7 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
       if (disposed) return;
       canvas.width = w;
       canvas.height = h;
-      surface = { w, h, nx, ny, nz, fall, img: ctx.createImageData(w, h) };
+      surface = { w, h, nx, ny, nz, fall, cut: soft, depth: Math.max(2, radius * 2.2), img: ctx.createImageData(w, h) };
       paint();
     };
 
