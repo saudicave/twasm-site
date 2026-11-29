@@ -48,3 +48,7 @@ next-env.d.ts
 *.db-*
 /media
 /private-files
+
+# Internal research: kept on this computer, never published
+/reports/
+/research_notes/
