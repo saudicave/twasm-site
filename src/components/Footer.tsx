@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { FooterInvite } from "./FooterInvite";
-import { getSettings } from "@/lib/cms";
+import { getProducts, getSettings } from "@/lib/cms";
 
 const live = !process.env.NEXT_PUBLIC_BASE_PATH; // academy accounts and the store exist only on the server-hosted site
 
@@ -11,7 +11,7 @@ const live = !process.env.NEXT_PUBLIC_BASE_PATH; // academy accounts and the sto
  * Then the house in three short columns.
  */
 export async function Footer() {
-  const { email, instagram } = await getSettings();
+  const [{ email, instagram }, products] = await Promise.all([getSettings(), getProducts()]);
   const col = "flex flex-col gap-2 text-[0.95rem] text-mute";
   const a = "w-fit transition-colors hover:text-ink";
   return (
@@ -33,7 +33,8 @@ export async function Footer() {
         </nav>
         <nav aria-label="الأكاديمية والمتجر" className={col}>
           <Link className={a} href="/academy">الأكاديمية</Link>
-          {live && <Link className={a} href="/store">المتجر</Link>}
+          {/* The store appears only once it has something in it */}
+          {live && products.length > 0 && <Link className={a} href="/store">المتجر</Link>}
           {live && <Link className={a} href="/account">حسابي</Link>}
         </nav>
         <div className={col}>

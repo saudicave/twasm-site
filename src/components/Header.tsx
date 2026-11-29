@@ -94,7 +94,7 @@ export function Header() {
         inert={!open}
       >
         <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(90% 60% at 100% 0%, rgba(245,230,204,.16), transparent 70%)" }} aria-hidden="true" />
-        <nav aria-label="القائمة" className="relative flex h-full flex-col justify-center px-8 pb-10">
+        <nav aria-label="القائمة" className="wrap relative flex h-full flex-col justify-center pb-10">
           {[...links, { href: "/contact", label: "تواصل", match: "/contact" }].map((l, i) => {
             const current = pathname.startsWith(l.match);
             return (
@@ -116,11 +116,6 @@ export function Header() {
           <div className="menu-item mt-10 flex gap-6 text-[0.95rem] text-[#b7b3ac]" style={{ ["--i" as string]: links.length + 1 }}>
             <Link href="/academy" onClick={() => setOpen(false)}>الأكاديمية</Link>
             <Link href="/dadan" onClick={() => setOpen(false)}>خط دادان</Link>
-            {!process.env.NEXT_PUBLIC_BASE_PATH && (
-              <Link href="/store" onClick={() => setOpen(false)}>
-                المتجر
-              </Link>
-            )}
           </div>
         </nav>
       </div>

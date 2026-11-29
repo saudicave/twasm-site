@@ -91,9 +91,9 @@ export function Entrance() {
   });
 
   return (
-    <Stage sceneRef={ref} length={3} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
+    <Stage sceneRef={ref} length={2.4} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
       <div className="cv-out absolute inset-x-0 top-[13svh] px-6 text-center">
-        <Logo className="mx-auto h-[10svh] w-auto" arch="var(--accent)" />
+        <Logo className="mx-auto h-[10svh] w-auto max-md:hidden" arch="var(--accent)" />
         <h1 className="say mt-5">كهف الإبداع.</h1>
         <p className="info mt-1 text-mute">مرّر للدخول</p>
       </div>
@@ -137,6 +137,21 @@ export function Inside() {
     const track = el.querySelector<HTMLElement>(".wall-track")!;
     const wall = el.querySelector<HTMLElement>(".wall-carving")!;
     // In a right-to-left page the panels lie to the left: the track slides right to bring them in.
+    // Each panel reveals itself once it is well inside the view: words rise, the line clears, the mark draws.
+    const panels = Array.from(el.querySelectorAll<HTMLElement>(".wall-panel"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-in")),
+      { threshold: 0.45 },
+    );
+    panels.forEach((p) => io.observe(p));
+
+    // On phones the wall is read top to bottom (see .wall-scene in CSS): no sideways track,
+    // and the light crosses the carving as it scrolls through the screen.
+    if (matchMedia("(max-width: 767px)").matches) {
+      gsap.to({}, { scrollTrigger: { trigger: wall, start: "top 85%", end: "bottom 35%", scrub: true, onUpdate: (st) => light.current(st.progress) } });
+      return () => io.disconnect();
+    }
+
     const distance = () => track.scrollWidth - window.innerWidth;
     const tl = scrub(el, 0.6);
     tl.to(track, { x: () => distance(), duration: 1, ease: "none" }, 0);
@@ -145,13 +160,6 @@ export function Inside() {
     // The daylight behind you fades as you go deeper.
     tl.to(".wall-daylight", { opacity: 0.15, duration: 1, ease: "none" }, 0);
     // The light crosses the carved wall while it passes in front of you.
-    // Each panel reveals itself once it is well inside the view: words rise, the line clears, the mark draws.
-    const panels = Array.from(el.querySelectorAll<HTMLElement>(".wall-panel"));
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add("is-in")),
-      { threshold: 0.45 },
-    );
-    panels.forEach((p) => io.observe(p));
     tl.eventCallback("onUpdate", () => {
       const r = wall.getBoundingClientRect();
       // 0 as the wall's far end enters from the left, 1 once it has passed you on the right
@@ -164,7 +172,7 @@ export function Inside() {
   const panel = "wall-panel flex h-full shrink-0 flex-col justify-center px-[8vw]";
   return (
     <div data-tone="dark">
-      <Stage sceneRef={ref} length={5} label="داخل الكهف: عن توسّم" className="cave">
+      <Stage sceneRef={ref} length={3.8} label="داخل الكهف: عن توسّم" className="cave wall-scene">
         <div
           className="wall-daylight pointer-events-none absolute inset-0"
           style={{ background: "radial-gradient(70% 80% at 100% 30%, rgba(245,230,204,.13), transparent 70%)" }}
@@ -308,28 +316,66 @@ export function More() {
   return (
     <section data-tone="dark" className="cave px-6 pt-8 pb-32 md:px-[8vw] md:pb-44">
       <Link href="/work" className="say cave-link" data-reveal>
-        وفي الكهف أكثر.
+        في الكهف ما لم يُعرض بعد.
       </Link>
     </section>
   );
 }
 
-/* 4 · What we make: the one emerald field on the page. Six names, nothing else. */
+/* 4 · What we make: one emerald arch in the dark, lit from its upper right.
+   The services pass through it one at a time as you walk; their names wait below. */
 export function Crafts({ items }: { items: { slug: string; name: string; line: string }[] }) {
+  const ref = useSceneRef();
+  useScene(ref, (el) => {
+    const cards = Array.from(el.querySelectorAll<HTMLElement>(".craft"));
+    const names = Array.from(el.querySelectorAll<HTMLElement>(".craft-name"));
+    const n = cards.length;
+    const tl = scrub(el, 0.5);
+    tl.to({}, { duration: 1 });
+    cards.forEach((c, i) => {
+      const at = i / n, span = 1 / n;
+      if (i > 0) tl.fromTo(c, { opacity: 0, y: 40, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: span * 0.35, ease: "power2.out" }, at);
+      if (i < n - 1) tl.to(c, { opacity: 0, y: -40, filter: "blur(8px)", duration: span * 0.3, ease: "power2.in" }, at + span * 0.7);
+    });
+    tl.fromTo(".craft-beam", { xPercent: 30, yPercent: -30 }, { xPercent: 0, yPercent: 0, duration: 1, ease: "none" }, 0);
+    tl.eventCallback("onUpdate", () => {
+      const active = Math.min(n - 1, Math.floor(tl.progress() * n));
+      names.forEach((nm, i) => nm.classList.toggle("is-active", i === active));
+    });
+  });
+
   return (
-    <section id="programs" data-tone="dark" className="scroll-mt-16 bg-[#0e4b3b] px-6 py-28 text-[#e7e3de] md:px-[8vw] md:py-40">
-      <p className="info text-[#e7e3de]/70">ماذا نصنع</p>
-      <ul className="mt-8 grid gap-x-12 md:grid-cols-2">
-        {items.map((s) => (
-          <li key={s.slug} data-reveal>
-            <Link href={`/services/${s.slug}`} className="group block py-4">
-              <span className="say-sm block group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.4em]">{s.name}</span>
-              <span className="info block text-[#e7e3de]/70">{s.line}</span>
+    <div id="programs" data-tone="dark" className="scroll-mt-16">
+      <Stage sceneRef={ref} length={Math.max(3, items.length * 0.8)} label="ماذا نصنع" className="cave" stageClassName="flex flex-col items-center justify-center gap-10 px-6">
+        <p className="info cave-mute">ماذا نصنع</p>
+        <div className="arch relative aspect-[3/4] w-[min(72vw,400px,46svh)] overflow-hidden bg-[#0e4b3b]">
+          <div
+            className="craft-beam pointer-events-none absolute -inset-[25%]"
+            style={{ background: "linear-gradient(225deg, rgba(255,250,240,.22) 0%, rgba(255,250,240,.06) 30%, transparent 50%)" }}
+            aria-hidden="true"
+          />
+          {items.map((s, i) => (
+            <Link
+              key={s.slug}
+              href={`/services/${s.slug}`}
+              className={`craft absolute inset-0 grid place-items-center px-8 text-center text-[#e7e3de] ${i ? "opacity-0" : ""}`}
+            >
+              <span>
+                <span className="say block">{s.name}</span>
+                <span className="info mt-3 block text-[#e7e3de]/75">{s.line}</span>
+              </span>
             </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+          ))}
+        </div>
+        <nav aria-label="الخدمات" className="flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-2 text-[0.95rem]">
+          {items.map((s, i) => (
+            <Link key={s.slug} href={`/services/${s.slug}`} className={`craft-name cave-mute transition-colors hover:text-[#e7e3de] ${i ? "" : "is-active"}`}>
+              {s.name}
+            </Link>
+          ))}
+        </nav>
+      </Stage>
+    </div>
   );
 }
 
@@ -344,7 +390,7 @@ export function Exit() {
       const p = tl.progress();
       setTone(p < 0.6);
       // Once the light fills the screen, the section itself becomes light: no dark band after the stage.
-      el.style.background = p > 0.9 ? "var(--bg)" : "";
+      el.style.background = p > 0.9 ? "var(--exit-light)" : "";
     });
     tl.fromTo(light, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
       .to(".ex-q", { opacity: 0, duration: 0.25 }, 0.3)
@@ -353,15 +399,15 @@ export function Exit() {
   return (
     <Stage sceneRef={ref} length={2.2} label="الخروج إلى النور" className="bg-[var(--cave)]" stageClassName="flex flex-col items-center">
       <p className="ex-q say absolute top-[14svh] w-full text-center text-[#e7e3de]">عندك فكرة؟</p>
-      <Mouth className="ex-light bottom-[18svh]" color="var(--bg)" />
-      <div className="ex-cta absolute inset-0 grid place-items-center px-6 text-center text-ink opacity-0">
+      <Mouth className="ex-light bottom-[18svh]" color="var(--exit-light)" />
+      <div className="ex-cta absolute inset-0 grid place-items-center px-6 text-center text-[#1b1b1a] opacity-0">
         <div>
           <p className="say">لنُخرجها إلى النور.</p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link href="/contact" className="btn !bg-[#0e4b3b] !text-[#e7e3de]">
               ابدأ مشروعك
             </Link>
-            <Link href="/work" className="btn btn-ghost">
+            <Link href="/work" className="btn !bg-transparent !text-[#1b1b1a] ![box-shadow:inset_0_0_0_1px_rgba(27,27,26,.25)]">
               كل الأعمال
             </Link>
           </div>

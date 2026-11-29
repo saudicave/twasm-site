@@ -2,11 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Mark } from "@/components/Marks";
 import { img } from "@/lib/projects";
 import { getServices, getProjects } from "@/lib/cms";
 import { ArchDoor } from "@/components/story/ArchDoor";
 import { HeaderTone } from "@/components/cave/Cave";
+import { LitSentence } from "@/components/LitSentence";
 
 export async function generateStaticParams() {
   return (await getServices()).map((s) => ({ slug: s.slug }));
@@ -62,51 +62,53 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
 
       <section className="bg-[#e7e3de] px-6 py-24 text-[#1e1e1c] md:px-[8vw] md:py-32">
         <h2 className="info opacity-70">كيف نشتغل</h2>
-        <ol className="mt-8 grid gap-10 md:grid-cols-4 md:gap-8">
+        {/* One sentence, read from the right and lit word by word; the detail of each step sits quietly below */}
+        <LitSentence words={s.steps.map((st, i) => (i === 0 ? `${st.title}،` : i === s.steps.length - 1 ? `ثم ${st.title}.` : `ثم ${st.title}،`))} className="say mt-6 max-w-[22ch]" />
+        <dl className="mt-14 grid max-w-4xl gap-x-16 gap-y-6 md:grid-cols-2">
           {s.steps.map((st) => (
-            <li key={st.title} className="border-t border-ink pt-5" data-reveal>
-              <h3 className="say-sm">{st.title}</h3>
-              <p className="info mt-2 opacity-70">{st.text}</p>
-            </li>
+            <div key={st.title} data-reveal>
+              <dt className="inline font-semibold">{st.title}: </dt>
+              <dd className="info inline opacity-75">{st.text}</dd>
+            </div>
           ))}
-        </ol>
+        </dl>
       </section>
 
       <section className="px-6 py-24 md:px-[8vw] md:py-32">
         <h2 className="info text-mute">ما تستلمه</h2>
-        <ul className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-          {s.deliverables.map((d) => (
-            <li key={d.title} className="flex items-center gap-4" data-reveal>
-              <Mark name={d.mark} className="h-8 w-8 shrink-0 text-accent" />
-              <span className="say-sm !text-[clamp(1.4rem,2vw,1.9rem)]">{d.title}</span>
-            </li>
+        <p className="mt-6 max-w-5xl text-[clamp(1.9rem,3.6vw,3.2rem)] leading-[1.5] font-extralight" data-reveal>
+          {s.deliverables.map((d, i) => (
+            <span key={d.title}>
+              {d.title}
+              {i < s.deliverables.length - 1 && <span className="text-[var(--accent)]"> · </span>}
+            </span>
           ))}
-        </ul>
+        </p>
       </section>
 
-      {/* Work from this chapter, each in its own colour */}
-      {s.work.filter((w) => getProject(w)).map((w, i) => {
-        const p = getProject(w)!;
-        const light = p.ink === "light";
-        return (
-          <Link key={w} href={`/work/${w}`} className="group block" style={{ background: p.tone, color: light ? "#e7e3de" : "#1e1e1c" }}>
-            <div className={`flex flex-col gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] md:py-28 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
-              <ArchDoor slug={w}>
-              <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(30vw,460px)]">
-                <Image src={p.cover ?? img(w, w === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 30vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" />
-              </div>
-              </ArchDoor>
-              <div>
-                <p className="info opacity-70">من هذا الفصل</p>
-                <p className="trait">{p.sima[0]}</p>
-                <p className="info opacity-85">
-                  {p.nameAr} · {p.lead}
-                </p>
-              </div>
-            </div>
-          </Link>
-        );
-      })}
+      {/* Work from this chapter: a quiet row of arches, names only */}
+      {s.work.some((w) => getProject(w)) && (
+        <section className="px-6 pb-28 md:px-[8vw]">
+          <h2 className="info text-mute">من هذا الفصل</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {s.work.filter((w) => getProject(w)).map((w) => {
+              const p = getProject(w)!;
+              return (
+                <li key={w}>
+                  <Link href={`/work/${w}`} className="group block">
+                    <ArchDoor slug={w}>
+                      <div className="arch relative aspect-[3/4] w-full overflow-hidden bg-soft">
+                        <Image src={p.cover ?? img(w, 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 22vw, 45vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" style={{ objectPosition: p.focus ?? "50% 50%" }} />
+                      </div>
+                    </ArchDoor>
+                    <p className="info mt-3">{p.nameAr}</p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <Link href={`/services/${next.slug}`} className="group block px-6 py-20 md:px-[8vw] md:py-28">
         <p className="info text-mute">الفصل التالي</p>

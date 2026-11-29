@@ -41,9 +41,13 @@ export function Idea({ p, title }: { p: Project; title?: string }) {
 /** The facts, as one credits line at the end. */
 export function Credits({ p }: { p: Project }) {
   return (
-    <p className="info px-6 pt-10 pb-20 opacity-70 md:px-[8vw]">
-      {p.nameAr} <span className="latin">/ {p.name}</span> · {p.discipline} · {p.scope.join("، ")}
-    </p>
+    <div className="px-6 pt-16 pb-24 md:px-[8vw]">
+      <p className="info opacity-60">ما صنعناه</p>
+      <p className="info mt-1 max-w-3xl">
+        {p.nameAr} <span className="latin opacity-70">/ {p.name}</span> · {p.discipline}
+        {p.scope.length > 0 && <span className="opacity-75"> · {p.scope.join("، ")}</span>}
+      </p>
+    </div>
   );
 }
 

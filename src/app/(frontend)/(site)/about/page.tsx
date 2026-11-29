@@ -91,7 +91,7 @@ export default async function About() {
       )}
 
       {/* The marks of the cave, carved into stone */}
-      <section className="bg-[#e7e3de] px-6 py-24 text-[#1e1e1c] md:px-[8vw] md:py-32">
+      <section className="marks-band bg-[#e7e3de] px-6 py-24 text-[#1e1e1c] md:px-[8vw] md:py-32">
         <h2 className="info opacity-70">علامات الكهف</h2>
         <p className="say-sm mt-2 max-w-3xl">ثماني علامات مستوحاة من نقوش الأرض، كل واحدة تحمل معنى.</p>
         <ul className="mt-16 grid grid-cols-2 gap-x-6 gap-y-14 md:grid-cols-4">

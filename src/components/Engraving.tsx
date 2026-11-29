@@ -144,9 +144,9 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
     };
 
     const build = async () => {
-      // Large walls are lit at a capped resolution (~2.6 MP: sharp, and still a few ms to relight).
+      // Large walls are lit at a capped resolution (~4 MP: sharp on retina, and still a few ms to relight).
       const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
-      const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2.6e6 / area));
+      const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4.2e6 / area));
       const w = Math.max(2, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(2, Math.round(canvas.clientHeight * dpr));
       // The design space (1000 × height) covers the canvas, like object-fit: cover.
@@ -167,6 +167,7 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
         c.lineCap = c.lineJoin = "round";
         c.stroke(new Path2D(path));
       }
+      let smallest = Infinity; // smallest letter height in canvas pixels
       const lines = text ? text.split("\n").map((l) => toDadan(l).trim()).filter(Boolean) : [];
       if (lines.length) {
         const family = getComputedStyle(document.documentElement).getPropertyValue("--font-dadan").trim() || "serif";
@@ -176,6 +177,7 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
           // letters plus the thin space between them, with a 10% margin on each side
           return Math.min(cap, 800 / ([...l].length * 0.95));
         });
+        smallest = Math.min(...sizes) * scale;
         const gaps = sizes.map((sz, i) => sz * (i === 0 && lines.length > 1 ? 1.55 : 1.4));
         const total = gaps.reduce((a, b) => a + b, 0);
         await document.fonts?.load(`${Math.max(...sizes)}px ${family}`, lines.join("")).catch(() => undefined);
@@ -197,7 +199,9 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
       for (let i = 0; i < w * h; i++) raw[i] = px[i * 4] / 255;
 
       // 2. Height = surface − cut (softened walls) + grain.
-      const soft = blur(raw, w, h, Math.max(1, Math.round(4 * scale)));
+      // The chisel slope follows the size of the letters, so small lines stay crisp.
+      const radius = Number.isFinite(smallest) ? Math.max(1, Math.round(smallest * 0.028)) : Math.max(1, Math.round(4 * scale));
+      const soft = blur(raw, w, h, radius);
       const g = grain(w, h, scale);
       const hgt = new Float32Array(w * h);
       for (let i = 0; i < w * h; i++) hgt[i] = -0.9 * soft[i] + 0.1 * g[i];

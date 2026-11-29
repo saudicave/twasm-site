@@ -48,8 +48,8 @@ export default async function Article({ params }: PageProps<"/journal/[slug]">) 
 
       <div className="wrap mx-auto max-w-[44rem] py-16 md:py-24">
         <p className="statement-sm">{j.body}</p>
-        <p className="mt-10 text-[1.15rem] leading-[2.1]">{p1}</p>
-        <p className="mt-6 text-[1.15rem] leading-[2.1]">{p2}</p>
+        <p className="mt-10 text-[1.22rem] leading-[1.95]">{p1}</p>
+        <p className="mt-6 text-[1.22rem] leading-[1.95]">{p2}</p>
       </div>
 
       {/* Pull quote */}
@@ -68,7 +68,7 @@ export default async function Article({ params }: PageProps<"/journal/[slug]">) 
 
       <div className="wrap mx-auto max-w-[44rem] py-16 md:py-24">
         {after.map((para) => (
-          <p key={para.slice(0, 20)} className="mt-6 text-[1.15rem] leading-[2.1] first:mt-0">
+          <p key={para.slice(0, 20)} className="mt-6 text-[1.22rem] leading-[1.95] first:mt-0">
             {para}
           </p>
         ))}
