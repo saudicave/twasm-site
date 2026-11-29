@@ -13,6 +13,7 @@ import { useEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
 import { Engraving } from "@/components/Engraving";
 import { ArchDoor } from "@/components/story/ArchDoor";
+import { Mark, type MarkName } from "@/components/Marks";
 import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
 
 const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
@@ -98,7 +99,7 @@ export function Entrance() {
       </div>
       <Mouth className="cv-mouth bottom-0" color={CAVE.bg}>
         <div className="cv-carving absolute inset-0">
-          <Engraving text="توسم" sweep="manual" control={(set) => (light.current = set)} label="نقش «توسّم» بالخط الدادني" />
+          <Engraving text={"توسم\nوكالة ابداعية\nصنعت في السعودية"} sweep="manual" control={(set) => (light.current = set)} label="نقش بالخط الدادني: توسّم، وكالة إبداعية صُنعت في السعودية" />
         </div>
       </Mouth>
       <p className="cv-in say absolute top-[38svh] text-[#e7e3de] opacity-0">ادخل.</p>
@@ -106,35 +107,92 @@ export function Entrance() {
   );
 }
 
-/* 2 · Inside. Who we are, in three sentences, then the work. */
-const pillars = [
-  { title: "نضع الاستراتيجية.", text: "نحدد أين تقف علامتك، ولماذا يختارها الناس دون غيرها." },
-  { title: "ندير العلامة.", text: "نرافقها بعد الإطلاق: أنظمة، وحوكمة، واتساق في كل نقطة تواصل." },
-  { title: "نصمّم الأثر.", text: "الاسم والهوية والتجربة التي تجعلها تُعرف من أول نظرة." },
+/* 2 · Inside. You walk along the cave wall: who we are, panel by panel, from the right
+   (where reading and the light begin), past the long carved wall, then down to the work. */
+const pillars: { title: string; text: string; mark: MarkName }[] = [
+  { title: "نضع الاستراتيجية.", text: "نحدد أين تقف علامتك، ولماذا يختارها الناس دون غيرها.", mark: "depth" },
+  { title: "ندير العلامة.", text: "نرافقها بعد الإطلاق: أنظمة، وحوكمة، واتساق في كل نقطة تواصل.", mark: "flow" },
+  { title: "نصمّم الأثر.", text: "الاسم والهوية والتجربة التي تجعلها تُعرف من أول نظرة.", mark: "light" },
 ];
 
 export function Inside() {
+  const ref = useSceneRef();
+  const light = useRef<(p: number) => void>(() => {});
+  useScene(ref, (el) => {
+    const track = el.querySelector<HTMLElement>(".wall-track")!;
+    const wall = el.querySelector<HTMLElement>(".wall-carving")!;
+    // In a right-to-left page the panels lie to the left: the track slides right to bring them in.
+    const distance = () => track.scrollWidth - window.innerWidth;
+    const tl = scrub(el, 0.6);
+    tl.to(track, { x: () => distance(), duration: 1, ease: "none" }, 0);
+    // Each mark sits deeper in the rock than its words, and drifts a little slower.
+    el.querySelectorAll<HTMLElement>(".wall-depth").forEach((d) => tl.fromTo(d, { x: -60 }, { x: 60, duration: 1, ease: "none" }, 0));
+    // The daylight behind you fades as you go deeper.
+    tl.to(".wall-daylight", { opacity: 0.15, duration: 1, ease: "none" }, 0);
+    // The light crosses the carved wall while it passes in front of you.
+    tl.eventCallback("onUpdate", () => {
+      const r = wall.getBoundingClientRect();
+      // 0 as the wall's far end enters from the left, 1 once it has passed you on the right
+      const p = (r.left + r.width) / (window.innerWidth + r.width);
+      light.current(Math.min(1, Math.max(0, (p - 0.1) / 0.6)));
+    });
+  });
+
+  const panel = "wall-panel flex h-full shrink-0 flex-col justify-center px-[8vw]";
   return (
-    <section data-tone="dark" className="cave overflow-hidden px-6 pt-32 pb-24 md:px-[8vw] md:pt-44 md:pb-32">
-      <p className="say" data-reveal>
-        هنا تولد العلامات.
-      </p>
-      <p className="info cave-mute mt-6 max-w-2xl" data-reveal>
-        توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها، للجهات التي تريد أن تكون الأولى في مكانها، لا واحدة من كثيرين.
-      </p>
-      <ul className="mt-20 grid gap-12 md:mt-28 md:grid-cols-3 md:gap-10">
-        {pillars.map((p) => (
-          <li key={p.title} data-reveal>
-            <p className="say-sm">{p.title}</p>
-            <p className="info cave-mute mt-2">{p.text}</p>
-          </li>
-        ))}
-      </ul>
-      {/* The one engraving on this page, carved low on the cave wall */}
-      <div className="pointer-events-none mt-24 h-[clamp(90px,12vw,170px)] overflow-hidden">
-        <Engraving text="هنا تولد العلامات" height={170} stone="#1e1e1c" start="top 95%" end="bottom 55%" />
-      </div>
-    </section>
+    <div data-tone="dark">
+      <Stage sceneRef={ref} length={5} label="داخل الكهف: عن توسّم" className="cave">
+        <div
+          className="wall-daylight pointer-events-none absolute inset-0"
+          style={{ background: "radial-gradient(70% 80% at 100% 30%, rgba(245,230,204,.13), transparent 70%)" }}
+          aria-hidden="true"
+        />
+        <div className="wall-track relative flex h-full w-max will-change-transform">
+          <div className={`${panel} w-[100vw]`}>
+            <p className="say max-w-[14ch]">هنا تولد العلامات.</p>
+            <p className="info cave-mute mt-6 max-w-xl">
+              توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها، للجهات التي تريد أن تكون الأولى في مكانها، لا واحدة من كثيرين.
+            </p>
+            <p className="info cave-mute mt-12 flex items-center gap-3 opacity-70" aria-hidden="true">
+              <span>تابع</span>
+              <span className="inline-block h-px w-16 bg-current" />
+            </p>
+          </div>
+
+          {pillars.map((p) => (
+            <div key={p.title} className={`${panel} w-[78vw] md:w-[52vw]`}>
+              <div className="wall-depth mb-10 w-[clamp(64px,8vw,120px)] text-[#d7ccb8]/80">
+                <Mark name={p.mark} className="h-full w-full" />
+              </div>
+              <p className="say">{p.title}</p>
+              <p className="info cave-mute mt-4 max-w-md">{p.text}</p>
+            </div>
+          ))}
+
+          {/* The long wall: the name and what we are, cut in the rock script of AlUla */}
+          <div className="flex h-full shrink-0 items-center px-[4vw]">
+            <div className="wall-carving h-[62svh] w-[150vw] overflow-hidden rounded-[22px] md:w-[110vw]">
+              <Engraving
+                text={"توسم\nوكالة ابداعية صنعت في السعودية"}
+                height={420}
+                stone="#2a2825"
+                sweep="manual"
+                caps={[0.34, 0.12]}
+                control={(set) => (light.current = set)}
+                label="نقش بالخط الدادني: توسّم، وكالة إبداعية صُنعت في السعودية"
+              />
+            </div>
+          </div>
+
+          <div className={`${panel} w-[90vw] md:w-[60vw]`}>
+            <p className="say max-w-[12ch]">والآن، ما صنعناه.</p>
+            <p className="info cave-mute mt-6" aria-hidden="true">
+              ↓
+            </p>
+          </div>
+        </div>
+      </Stage>
+    </div>
   );
 }
 

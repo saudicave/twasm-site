@@ -33,6 +33,8 @@ type Props = {
   end?: string;
   className?: string;
   label?: string;
+  /** Line sizes as a share of the height: [name, sentence]. Wide walls use larger shares. */
+  caps?: [number, number];
 };
 
 // The light's path: from a grazing, almost dark angle to a clear raking light.
@@ -106,7 +108,7 @@ function blur(src: Float32Array, w: number, h: number, r: number) {
   return a;
 }
 
-export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep = "scroll", start = "top 90%", end = "center 40%", className = "", label, control }: Props) {
+export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep = "scroll", start = "top 90%", end = "center 40%", className = "", label, control, caps = [0.2, 0.075] }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -138,7 +140,9 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
     };
 
     const build = async () => {
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      // Large walls are lit at a capped resolution (~1.2 MP) so moving the light stays a few ms.
+      const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1.2e6 / area));
       const w = Math.max(2, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(2, Math.round(canvas.clientHeight * dpr));
       // The design space (1000 × height) covers the canvas, like object-fit: cover.
@@ -159,19 +163,29 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
         c.lineCap = c.lineJoin = "round";
         c.stroke(new Path2D(path));
       }
-      const lines = text ? toDadan(text).split("\n").filter(Boolean) : [];
+      const lines = text ? text.split("\n").map((l) => toDadan(l).trim()).filter(Boolean) : [];
       if (lines.length) {
         const family = getComputedStyle(document.documentElement).getPropertyValue("--font-dadan").trim() || "serif";
-        const longest = Math.max(1, ...lines.map((l) => [...l].length));
-        const size = Math.min((height * 0.42) / lines.length, 860 / (longest * 0.78));
-        await document.fonts?.load(`${size}px ${family}`, lines.join("")).catch(() => undefined);
+        // The first line is the name, cut large; the lines under it are the sentence, cut smaller.
+        const sizes = lines.map((l, i) => {
+          const cap = lines.length === 1 ? height * 0.42 : i === 0 ? height * caps[0] : height * caps[1];
+          return Math.min(cap, 880 / ([...l].length * 0.78));
+        });
+        const gaps = sizes.map((sz, i) => sz * (i === 0 && lines.length > 1 ? 1.55 : 1.4));
+        const total = gaps.reduce((a, b) => a + b, 0);
+        await document.fonts?.load(`${Math.max(...sizes)}px ${family}`, lines.join("")).catch(() => undefined);
         if (disposed) return;
-        c.font = `${size}px ${family}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.direction = "rtl";
-        // A thin space between letters, as cut by hand (letters are astral: spread by code point)
-        lines.forEach((line, i) => c.fillText([...line].join(" "), 500, height / 2 + (i - (lines.length - 1) / 2) * size * 1.25));
+        let y = height / 2 - total / 2;
+        lines.forEach((line, i) => {
+          c.font = `${sizes[i]}px ${family}`;
+          y += gaps[i] / 2;
+          // A thin space between letters, as cut by hand (letters are astral: spread by code point)
+          c.fillText([...line].join("\u2009"), 500, y);
+          y += gaps[i] / 2;
+        });
       }
       const px = c.getImageData(0, 0, w, h).data;
       const raw = new Float32Array(w * h);
@@ -248,7 +262,7 @@ export function Engraving({ text, path, height = 1500, stone = "#3a3631", sweep 
     };
     // control is a setup callback, read once
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, path, height, stone, sweep, start, end]);
+  }, [text, path, height, stone, sweep, start, end, caps[0], caps[1]]);
 
   return <canvas ref={ref} className={`block h-full w-full ${className}`} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
 }

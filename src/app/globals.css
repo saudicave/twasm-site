@@ -35,15 +35,28 @@
   --danger: #9b2c2c;
   color-scheme: light;
 }
+/* Dark: matte and warm, like unpolished basalt. No pure black, no pure white, nothing glossy. */
 html.dark {
-  --bg: #121211;
-  --ink: #f2f1ee;
-  --mute: #a3a19c;
-  --soft: #1d1c1a;
-  --line: #33302b;
-  --accent: #d7ccb8; /* sand in the dark: no mint */
-  --danger: #e59a8f;
+  --bg: #161514;
+  --ink: #e6e0d6;
+  --mute: #9a948b;
+  --soft: #1e1d1b;
+  --line: #2e2b27;
+  --accent: #c8bba3; /* sand, muted */
+  --danger: #d9998e;
   color-scheme: dark;
+}
+html.dark img,
+html.dark video {
+  filter: saturate(0.9) brightness(0.94);
+}
+html.dark .btn:not(.btn-ghost) {
+  background: #e6e0d6;
+  color: #161514;
+}
+html.dark ::selection {
+  background: #c8bba3;
+  color: #161514;
 }
 html {
   background: var(--bg);
@@ -441,7 +454,8 @@ select {
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
-.cave > * {
+/* Content sits above the grain; a sticky stage keeps its own positioning. */
+.cave > :not(.sticky) {
   position: relative;
 }
 .cave-link {
@@ -715,4 +729,16 @@ html.no-loader .arch-loader {
   .arch-open {
     animation: none;
   }
+}
+
+/* Inside the cave, under reduced motion: the wall is read top to bottom instead of walked. */
+.still .wall-track {
+  flex-direction: column;
+  width: 100% !important;
+  transform: none !important;
+}
+.still .wall-panel,
+.still .wall-carving {
+  width: 100% !important;
+  min-height: 70svh;
 }
