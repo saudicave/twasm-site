@@ -11,7 +11,7 @@ import Image from "next/image";
 import { Stage, scrub, useScene, useSceneRef, gsap } from "./engine";
 
 /* ------------------------------------------------------------------ */
-export function Curtain({ curtain, eyebrow, title, lead, skipTo }: { curtain: string; eyebrow: string; title: string; lead: string; skipTo: string }) {
+export function Curtain({ curtain, title, lead, skipTo }: { curtain: string; eyebrow?: string; title: string; lead: string; skipTo: string }) {
   const ref = useSceneRef();
   useScene(ref, (el) => {
     const pct = el.querySelector<HTMLElement>(".c-pct")!;
@@ -43,8 +43,7 @@ export function Curtain({ curtain, eyebrow, title, lead, skipTo }: { curtain: st
       {/* Spotlight on the stage behind the curtain */}
       <div className="c-light absolute inset-0 bg-[radial-gradient(48%_55%_at_50%_45%,rgba(239,230,216,.2),transparent_70%)]" aria-hidden="true" />
       <div className="c-after absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-        <p className="font-world-latin text-xs tracking-[0.22em] uppercase opacity-80 md:text-sm md:tracking-[0.45em]">{eyebrow}</p>
-        <h1 className="font-world mt-6 text-[clamp(3.4rem,10vw,10rem)] leading-[1.1]">{title}</h1>
+        <h1 className="font-world text-[clamp(3.4rem,10vw,10rem)] leading-[1.1]">{title}</h1>
         <p className="lead mt-6 max-w-lg opacity-85">{lead}</p>
       </div>
 
@@ -54,8 +53,7 @@ export function Curtain({ curtain, eyebrow, title, lead, skipTo }: { curtain: st
       <div className="absolute inset-x-0 top-0 h-[9svh] shadow-[0_12px_30px_rgba(0,0,0,.5)]" style={{ backgroundImage: `url(${curtain})`, backgroundSize: "cover", backgroundPosition: "50% 0%" }} aria-hidden="true" />
 
       <div className="c-before absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="font-world-latin text-xs tracking-[0.45em] uppercase opacity-80">The Art of Reveal</p>
-        <p className="font-world mt-5 text-[clamp(2.2rem,5.5vw,5rem)] leading-[1.3] [text-shadow:0_2px_24px_rgba(0,0,0,.4)]">
+        <p className="font-world text-[clamp(2.2rem,5.5vw,5rem)] leading-[1.3] [text-shadow:0_2px_24px_rgba(0,0,0,.4)]">
           هناك حكاية
           <br />
           خلف الستارة.
@@ -64,7 +62,8 @@ export function Curtain({ curtain, eyebrow, title, lead, skipTo }: { curtain: st
 
       <div className="absolute inset-x-0 bottom-6 flex items-center justify-between px-[clamp(1.25rem,4vw,4.5rem)] text-sm">
         <p>
-          اكشف المشروع <span className="latin ms-2 tabular-nums"><span className="c-pct">0</span>%</span>
+          مرّر لتنكشف الستارة
+          <span className="c-pct hidden" aria-hidden="true">0</span>
         </p>
         <a href={skipTo} className="ulink">
           تجاوز إلى الفيلم
@@ -159,12 +158,7 @@ export function Poses({ poses }: { poses: { src: string; word: string; latin: st
           <div className="relative aspect-[4/5] overflow-hidden rounded-sm shadow-[0_40px_60px_-30px_rgba(0,0,0,.7)]">
             <Image src={p.src} alt={`الوشق في وضعية ${p.word}`} fill sizes="50vh" className="object-cover" />
           </div>
-          <figcaption className="mt-4 flex justify-between text-sm">
-            <span>{p.word}</span>
-            <span className="eyebrow opacity-70">
-              0{i + 1} / {p.latin}
-            </span>
-          </figcaption>
+          <figcaption className="mt-4 text-[1.1rem] font-light">{p.word}</figcaption>
         </figure>
       ))}
     </Stage>

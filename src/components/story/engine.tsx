@@ -75,15 +75,9 @@ export function Stage({
   );
 }
 
-/** Small numbered caption used inside scenes: "01 — الترقّب". */
-export function Beat({ n, title, className = "" }: { n: string; title: string; className?: string }) {
-  return (
-    <p className={`flex items-center gap-3 text-sm ${className}`}>
-      <span className="eyebrow opacity-70">{n}</span>
-      <span className="h-px w-8 bg-current opacity-40" aria-hidden="true" />
-      <span>{title}</span>
-    </p>
-  );
+/** A scene caption: one Arabic word or phrase. (No numbering: the light itself shows progress.) */
+export function Beat({ title, className = "" }: { n?: string; title: string; className?: string }) {
+  return <p className={`flex items-center text-[1.05rem] font-light ${className}`}>{title}</p>;
 }
 
 export function useSceneRef() {

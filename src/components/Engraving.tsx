@@ -41,8 +41,8 @@ type Props = {
 const DARK = { azimuth: 336, elevation: 9, k: 0.6 }; // dim, but the carving can already be made out
 const LIT = { azimuth: 300, elevation: 34, k: 1.55 };
 const LIGHT_RGB = [1, 1, 1]; // neutral daylight: no warm cast, nothing coppery
-/** A neutral, matte stone of balanced depth (like honed basalt): neither pale nor dark, never warm. */
-export const SANDSTONE = "#545456";
+/** Matte basalt: deep, neutral, never warm. */
+export const SANDSTONE = "#3d3d3f";
 
 const hex = (c: string) => {
   const n = parseInt(c.replace("#", ""), 16);
@@ -144,9 +144,9 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
     };
 
     const build = async () => {
-      // Large walls are lit at a capped resolution (~1.2 MP) so moving the light stays a few ms.
+      // Large walls are lit at a capped resolution (~2.6 MP: sharp, and still a few ms to relight).
       const area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
-      const dpr = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1.2e6 / area));
+      const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2.6e6 / area));
       const w = Math.max(2, Math.round(canvas.clientWidth * dpr));
       const h = Math.max(2, Math.round(canvas.clientHeight * dpr));
       // The design space (1000 × height) covers the canvas, like object-fit: cover.
@@ -173,7 +173,8 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
         // The first line is the name, cut large; the lines under it are the sentence, cut smaller.
         const sizes = lines.map((l, i) => {
           const cap = lines.length === 1 ? height * 0.42 : i === 0 ? height * caps[0] : height * caps[1];
-          return Math.min(cap, 880 / ([...l].length * 0.78));
+          // letters plus the thin space between them, with a 10% margin on each side
+          return Math.min(cap, 800 / ([...l].length * 0.95));
         });
         const gaps = sizes.map((sz, i) => sz * (i === 0 && lines.length > 1 ? 1.55 : 1.4));
         const total = gaps.reduce((a, b) => a + b, 0);
@@ -202,7 +203,7 @@ export function Engraving({ text, path, height = 1500, stone = SANDSTONE, sweep 
       for (let i = 0; i < w * h; i++) hgt[i] = -0.9 * soft[i] + 0.1 * g[i];
 
       // 3. Normals from the height map, and the light's falloff from the opening (upper right).
-      const strength = 14 * scale;
+      const strength = 19 * scale; // deeper walls to the cut
       const nx = new Float32Array(w * h), ny = new Float32Array(w * h), nz = new Float32Array(w * h), fall = new Float32Array(w * h);
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {

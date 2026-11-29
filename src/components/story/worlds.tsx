@@ -61,13 +61,13 @@ const scripts: Record<string, (p: Project) => ReactNode> = {
     ];
     return (
       <>
-        <Curtain curtain={asset("/world/mh/mh-curtain.webp")} eyebrow="MH — The Art of Reveal" title="فنّ الظهور." lead={p.lead} skipTo="#mh-film" />
+        <Curtain curtain={asset("/world/mh/mh-curtain.webp")} title="فنّ الظهور." lead={p.lead} skipTo="#mh-film" />
         <Idea p={p} title="الستارة ليست خلفية. إنها بداية العلاقة." />
         <div id="mh-film">
           <Film src={asset("/world/mh/mh-motion.mp4")} poster={asset("/world/mh/mh-motion-poster.webp")} title="دع الهوية تتحدث." caption="فيلم عرض الهوية · مونتاج من مشاهد المشروع" />
         </div>
         <Gallery chapters={chapters} alt="MH" />
-        <Decompose palette={p.palette} word="فنّ الظهور" latin="The Art of Reveal" title="من التفصيل إلى النظام" />
+        <Decompose palette={p.palette} word="فنّ الظهور" latin="" title="من التفصيل إلى النظام" />
         <Credits p={p} />
       </>
     );

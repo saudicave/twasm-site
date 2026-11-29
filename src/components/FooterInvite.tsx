@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 /** The quiet invitation at the end of each page; not repeated on the contact page itself. */
 export function FooterInvite() {
   const path = usePathname();
-  if (path.startsWith("/contact") || path.startsWith("/checkout") || path.startsWith("/account")) return null;
+  // The home page already ends with its own invitation (out of the cave, into the light).
+  if (path === "/" || path.startsWith("/contact") || path.startsWith("/checkout") || path.startsWith("/account")) return null;
   return (
     <section className="wrap border-t border-line py-24 md:py-32">
       <p className="say-md max-w-[20ch]">نختار عددًا محدودًا من المشاريع كل عام.</p>

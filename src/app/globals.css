@@ -26,6 +26,7 @@
 }
 
 :root {
+  --cave: #1a1918;
   --bg: #fbfbfa;
   --ink: #1b1b1a;
   --mute: #6b6a67;
@@ -440,9 +441,8 @@ select {
 /* Charcoal from the brand, darker at the edges, warm sand light from the mouth, fine grain. */
 .cave {
   position: relative;
-  background:
-    radial-gradient(60% 45% at 50% 0%, rgba(215, 204, 184, 0.1), transparent 70%),
-    radial-gradient(120% 90% at 50% 45%, #1e1e1c 0%, #171615 60%, #121110 100%);
+  /* One flat, matte stone colour for every dark section, so walking through the cave has no seams. */
+  background: var(--cave);
   color: #e7e3de;
 }
 .cave::before {
@@ -818,5 +818,29 @@ html.no-loader .arch-loader {
   .wall-hint,
   .wall-down {
     animation: none !important;
+  }
+}
+
+/* ---------- The light writes the trait (project threshold) ----------
+   The word starts in shade; a band of light enters from the right and leaves it fully lit. */
+.trait-lit {
+  background-image: linear-gradient(100deg, color-mix(in srgb, currentColor 22%, transparent) 0%, color-mix(in srgb, currentColor 22%, transparent) 38%, #fffaf0 50%, currentColor 62%, currentColor 100%);
+  background-size: 260% 100%;
+  background-position: 0% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: trait-lit 2.4s var(--ease-stone) 0.45s forwards;
+}
+@keyframes trait-lit {
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trait-lit {
+    animation: none;
+    background: none;
+    -webkit-text-fill-color: currentColor;
   }
 }

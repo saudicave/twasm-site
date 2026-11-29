@@ -30,15 +30,17 @@ async function cms() {
 
 import type { StoryBlock } from "@/components/story/Blocks";
 
-export type SiteProject = Project & { cover?: string; featured?: boolean; order?: number; story?: StoryBlock[] };
+export type SiteProject = Project & { cover?: string; focus?: string; featured?: boolean; order?: number; story?: StoryBlock[] };
 
 // Built-in order and home selection, used when there is no database (GitHub Pages).
 const staticOrder = ["mh", "caracal", "urwa", "wahed", "velide", "charbull"];
 const staticFeatured = ["mh", "caracal", "urwa", "wahed"];
+// Where each built-in cover should stay centred when it is cropped wide.
+const staticFocus: Record<string, string> = { caracal: "50% 62%", wahed: "50% 58%", urwa: "50% 55%", mh: "50% 45%" };
 const builtIn = (): SiteProject[] =>
   [...staticProjects]
     .sort((a, b) => staticOrder.indexOf(a.slug) - staticOrder.indexOf(b.slug))
-    .map((p, i) => ({ ...p, featured: staticFeatured.includes(p.slug), order: i + 1 }));
+    .map((p, i) => ({ ...p, featured: staticFeatured.includes(p.slug), order: i + 1, focus: staticFocus[p.slug] }));
 
 /**
  * Published projects for the site. With `draft` (the admin's live preview), the latest
@@ -75,6 +77,7 @@ export const getProjects = cache(async (draft = false): Promise<SiteProject[]> =
       mark: (d.mark as Project["mark"]) ?? "arch",
       palette: palette.length ? palette : (base?.palette ?? []),
       cover: url(d.cover),
+      focus: d.coverFocus || staticFocus[d.slug] || undefined,
       featured: Boolean(d.featured),
       order: d.order ?? undefined,
       story: d.story?.length ? d.story : undefined,

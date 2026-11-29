@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       <WorldTheme bg={p.tone} ink={ink} />
       {draft && <LivePreview serverURL={process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3210"} />}
       {/* The threshold: the picture you came through, now the whole screen */}
-      <Threshold slug={p.slug} src={p.cover ?? img(p.slug, p.slug === "mh" ? 14 : 1)} name={p.nameAr} sector={p.client} trait={p.sima[0]} meaning={p.sima[1]} />
+      <Threshold slug={p.slug} src={p.cover ?? img(p.slug, p.slug === "mh" ? 14 : 1)} focus={p.focus} name={p.nameAr} sector={p.client} trait={p.sima[0]} meaning={p.sima[1]} />
       {/* A story built in the CMS wins; otherwise the world's hand-made script */}
       {p.story ? <StoryBlocks blocks={p.story} p={p} cover={p.cover} /> : <World p={p} />}
 

@@ -184,6 +184,10 @@ export interface Project {
   body?: string | null;
   cover: number | Media;
   /**
+   * أين يبقى مركز الصورة عند قصّها، أفقيًا ثم رأسيًا، مثل «50% 30%» (الأعلى) أو «50% 70%» (الأسفل). اتركه فارغًا للوسط.
+   */
+  coverFocus?: string | null;
+  /**
    * لون بصيغة HEX مثل #1d2547
    */
   tone?: string | null;
@@ -1133,6 +1137,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   scope?: T;
   body?: T;
   cover?: T;
+  coverFocus?: T;
   tone?: T;
   ink?: T;
   mark?: T;

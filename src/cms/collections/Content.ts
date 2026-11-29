@@ -41,6 +41,13 @@ export const Projects: CollectionConfig = {
             { name: "scope", type: "text", hasMany: true, label: "النطاق (اكتب واضغط Enter)" },
             { name: "body", type: "textarea", label: "الفكرة (فقرة)" },
             imageField("cover", "صورة الغلاف", true),
+            {
+              name: "coverFocus",
+              type: "text",
+              label: "نقطة التركيز في الغلاف",
+              admin: { description: "أين يبقى مركز الصورة عند قصّها، أفقيًا ثم رأسيًا، مثل «50% 30%» (الأعلى) أو «50% 70%» (الأسفل). اتركه فارغًا للوسط." },
+              validate: (v: unknown) => (!v || /^\d{1,3}% \d{1,3}%$/.test(String(v)) ? true : "اكتبها مثل 50% 30%"),
+            },
           ],
         },
         {

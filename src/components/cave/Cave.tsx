@@ -16,7 +16,7 @@ import { ArchDoor } from "@/components/story/ArchDoor";
 import { Mark, type MarkName } from "@/components/Marks";
 import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
 
-const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
+const CAVE = { bg: "#1a1918", ink: "#e7e3de" }; // the same matte stone as .cave (--cave)
 
 function setTone(dark: boolean) {
   const root = document.documentElement.style;
@@ -194,7 +194,11 @@ export function Inside() {
 
           {/* The long wall: the name and what we are, cut in the rock script of AlUla */}
           <div className="flex h-full shrink-0 flex-col justify-center px-[4vw]">
-            <div className="wall-carving h-[62svh] w-[150vw] overflow-hidden rounded-[22px] md:w-[110vw]">
+            <div
+              className="wall-carving h-[62svh] w-[150vw] overflow-hidden md:w-[110vw]"
+              // The rock does not end at an edge: it fades into the dark of the cave.
+              style={{ maskImage: "radial-gradient(75% 70% at 50% 50%, #000 55%, transparent 100%)", WebkitMaskImage: "radial-gradient(75% 70% at 50% 50%, #000 55%, transparent 100%)" }}
+            >
               <Engraving
                 text={"توسم\nوكالة ابداعية صنعت في السعودية"}
                 height={420}
@@ -236,7 +240,7 @@ export type WorkProps = {
 
 /* Register the animated custom properties so the browser can interpolate them smoothly. */
 if (typeof window !== "undefined" && "registerProperty" in CSS) {
-  for (const [name, initial] of [["--x", "54%"], ["--y", "50%"], ["--r", "62%"]] as const) {
+  for (const [name, initial] of [["--x", "50%"], ["--y", "50%"], ["--r", "62%"]] as const) {
     try {
       CSS.registerProperty({ name, syntax: "<percentage>", inherits: true, initialValue: initial });
     } catch {}
@@ -246,14 +250,17 @@ if (typeof window !== "undefined" && "registerProperty" in CSS) {
 export function Work({ href, src, trait, name, sector, line, shape, side, accent }: WorkProps) {
   const ref = useSceneRef();
   // A torch finds the work: the light travels across it as you walk past.
+  // It enters from the upper right, the way light enters everywhere on the site.
   useScene(ref, (el) => {
     gsap.fromTo(
       el.querySelector(".torch"),
-      { "--x": "22%", "--y": "28%", "--r": "16%" },
-      { "--x": "54%", "--y": "50%", "--r": "62%", ease: "none", scrollTrigger: { trigger: el, start: "top 85%", end: "center 40%", scrub: true } },
+      { "--x": "80%", "--y": "24%", "--r": "16%" },
+      { "--x": "50%", "--y": "50%", "--r": "62%", ease: "none", scrollTrigger: { trigger: el, start: "top 85%", end: "center 40%", scrub: true } },
     );
   });
   const frame = shape === "wide" ? "aspect-[16/9] w-full md:w-[64vw]" : "aspect-[3/4] w-full md:w-[34vw]";
+  // Every work is seen through an arch: a full arch when tall, a wide (elliptical) arch when wide.
+  const arch = shape === "wide" ? "rounded-[50%_50%_0_0/34%_34%_0_0]" : "arch";
   return (
     <section ref={ref} data-tone="dark" className="cave px-6 py-20 md:px-[8vw] md:py-28">
       {/* A wide image takes the full line and the words sit under it; a tall one sits beside them. */}
@@ -264,7 +271,7 @@ export function Work({ href, src, trait, name, sector, line, shape, side, accent
       >
         <Link href={href} className={`group block shrink-0 ${frame}`} aria-label={`${name} — ${line}`} data-reveal>
           <ArchDoor slug={href.split("/").pop() ?? ""}>
-          <div className="torch relative h-full w-full overflow-hidden" style={{ ["--x" as string]: "54%", ["--y" as string]: "50%", ["--r" as string]: "62%" }}>
+          <div className={`torch relative h-full w-full overflow-hidden ${arch}`} style={{ ["--x" as string]: "50%", ["--y" as string]: "50%", ["--r" as string]: "62%" }}>
             <Image
               src={src}
               alt=""
@@ -333,13 +340,18 @@ export function Exit() {
     const light = el.querySelector<HTMLElement>(".ex-light")!;
     const cover = () => (Math.hypot(window.innerWidth, window.innerHeight) * 2.2) / light.offsetWidth;
     const tl = scrub(el, 0.4);
-    tl.eventCallback("onUpdate", () => setTone(tl.progress() < 0.6));
+    tl.eventCallback("onUpdate", () => {
+      const p = tl.progress();
+      setTone(p < 0.6);
+      // Once the light fills the screen, the section itself becomes light: no dark band after the stage.
+      el.style.background = p > 0.9 ? "var(--bg)" : "";
+    });
     tl.fromTo(light, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
       .to(".ex-q", { opacity: 0, duration: 0.25 }, 0.3)
       .fromTo(".ex-cta", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 0.85);
   });
   return (
-    <Stage sceneRef={ref} length={2.2} label="الخروج إلى النور" className="bg-[#1e1e1c]" stageClassName="flex flex-col items-center">
+    <Stage sceneRef={ref} length={2.2} label="الخروج إلى النور" className="bg-[var(--cave)]" stageClassName="flex flex-col items-center">
       <p className="ex-q say absolute top-[14svh] w-full text-center text-[#e7e3de]">عندك فكرة؟</p>
       <Mouth className="ex-light bottom-[18svh]" color="var(--bg)" />
       <div className="ex-cta absolute inset-0 grid place-items-center px-6 text-center text-ink opacity-0">

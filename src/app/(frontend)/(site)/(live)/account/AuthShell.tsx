@@ -18,7 +18,8 @@ export function AuthShell({ title, lead, children }: { title: string; lead: stri
           <Logo className="h-[7svh] w-auto opacity-90" arch="#e7e3de" />
         </div>
         <p className="say-sm mt-10 text-[#e7e3de]/90">ما تعلّمناه في الكهف.</p>
-        <div className="pointer-events-none absolute inset-x-0 bottom-10 h-[110px] px-10">
+        {/* Below the line, in the flow: it can never sit on top of the words */}
+        <div className="pointer-events-none mt-12 h-[90px] w-[min(70%,420px)]" style={{ maskImage: "radial-gradient(70% 70% at 50% 50%, #000 50%, transparent 100%)" }}>
           <Engraving text="أكاديمية توسم" height={110} stone="#1c1b19" sweep="once" />
         </div>
       </div>

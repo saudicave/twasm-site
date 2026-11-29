@@ -2,31 +2,46 @@ import Image from "next/image";
 import { ArchDoor } from "./ArchDoor";
 
 /**
- * The threshold of every world: the picture you came through, now the whole screen,
- * and the one trait توسّم read in this brand. The world's own story begins below it.
- * Light comes from the upper right; the words sit in the shade at the bottom.
+ * The threshold of every world: the picture you came through, wide across the top,
+ * and below it, never on top of the client's own marks, the one trait توسّم read in
+ * this brand. The light enters from the upper right and writes the trait as it passes.
  */
-export function Threshold({ slug, src, name, sector, trait, meaning }: { slug: string; src: string; name: string; sector: string; trait: string; meaning?: string }) {
+export function Threshold({
+  slug,
+  src,
+  focus,
+  name,
+  sector,
+  trait,
+  meaning,
+}: {
+  slug: string;
+  src: string;
+  focus?: string;
+  name: string;
+  sector: string;
+  trait: string;
+  meaning?: string;
+}) {
   return (
-    <section aria-label={`${name}: ${trait}`} className="relative h-[100svh] min-h-[520px] overflow-hidden text-[#f1ebe1]">
+    <section aria-label={`${name}: ${trait}`} className="flex h-[100svh] min-h-[560px] flex-col pt-16">
       <ArchDoor slug={slug}>
-        <div className="absolute inset-0">
-          <Image src={src} alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <Image src={src} alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: focus ?? "50% 50%" }} />
         </div>
       </ArchDoor>
-      <div className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(200deg, rgba(0,0,0,0) 35%, rgba(10,9,8,.72) 100%)" }} aria-hidden="true" />
-      <div className="absolute inset-x-0 bottom-0 px-6 pb-14 md:px-[8vw] md:pb-20">
-        <p className="info rise opacity-85">
-          {name} · {sector}
-        </p>
-        <p className="trait rise -mt-2" style={{ ["--d" as string]: "0.1s" }}>
-          {trait}
-        </p>
-        {meaning && (
-          <p className="info rise max-w-md opacity-85" style={{ ["--d" as string]: "0.2s" }}>
-            {meaning}
+      <div className="flex flex-col gap-1 px-6 pt-6 pb-8 md:flex-row md:items-end md:justify-between md:gap-12 md:px-[8vw] md:pt-8 md:pb-10">
+        <p className="trait-lit text-[clamp(3.2rem,8vw,7.5rem)] leading-[1.05] font-extralight">{trait}</p>
+        <div className="md:max-w-sm md:pb-3 md:text-start">
+          <p className="info rise opacity-85">
+            {name} · {sector}
           </p>
-        )}
+          {meaning && (
+            <p className="info rise opacity-70" style={{ ["--d" as string]: "0.15s" }}>
+              {meaning}
+            </p>
+          )}
+        </div>
       </div>
     </section>
   );

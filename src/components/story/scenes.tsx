@@ -63,7 +63,7 @@ export function Decompose({ palette, word, latin, title }: { palette: [string, s
       .from(swatches, { x: (i) => toCentre(i), rotate: (i) => (i - 1.5) * 7, duration: 0.55, stagger: 0.04 }, 0)
       .from(".d-meta", { opacity: 0, y: 12, duration: 0.2, stagger: 0.05 }, 0.45)
       .from(".d-word", { yPercent: 60, opacity: 0, duration: 0.35 }, 0.6)
-      .from(".d-latin", { letterSpacing: "1.2em", opacity: 0, duration: 0.35 }, 0.68);
+      .from(".d-latin", { letterSpacing: "1.2em", opacity: 0, duration: 0.35 }, 0.68); // skipped when there is no Latin line
   });
 
   return (
@@ -82,7 +82,7 @@ export function Decompose({ palette, word, latin, title }: { palette: [string, s
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-4 overflow-hidden border-t border-current/20 pt-6">
         <p className="d-word font-world text-[clamp(3rem,9vw,9rem)] leading-none">{word}</p>
-        <p className="d-latin font-world-latin text-[clamp(1.2rem,2.4vw,2.4rem)] tracking-[0.3em] uppercase">{latin}</p>
+        {latin && <p className="d-latin font-world-latin text-[clamp(1.2rem,2.4vw,2.4rem)] tracking-[0.3em] uppercase">{latin}</p>}
       </div>
     </Stage>
   );
