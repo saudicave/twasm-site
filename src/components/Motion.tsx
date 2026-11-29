@@ -35,9 +35,19 @@ export function Motion() {
     };
   }, []);
 
+  // Back and forward keep the visitor where they were (the arch closes into the same card);
+  // any other navigation starts at the top.
+  const popped = useRef(false);
+  useEffect(() => {
+    const onPop = () => (popped.current = true);
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
   // Per-page animations
   useEffect(() => {
-    lenisRef.current?.scrollTo(0, { immediate: true });
+    if (!popped.current) lenisRef.current?.scrollTo(0, { immediate: true });
+    popped.current = false;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
 

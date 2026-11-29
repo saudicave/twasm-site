@@ -4,11 +4,8 @@
  */
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { Inscription } from "./Inscription";
+import { Engraving } from "./Engraving";
 import { checkoutErrors, type CheckoutCode } from "@/lib/checkoutErrors";
-
-/** Carved into dark rock: barely lighter than the stone, lit from below. */
-const CAVE_CARVE = "!text-[#e7e3de]/[.08] ![text-shadow:0_-1px_0_rgba(0,0,0,.7),0_1px_0_rgba(255,255,255,.05)]";
 
 /** Every page opens the same way: a small eyebrow, the title, one line under it. */
 export function PageHeader({
@@ -41,9 +38,10 @@ export function PageHeader({
         </p>
       )}
       {children}
-      {engraving && (
-        <div className="pointer-events-none mt-16 md:mt-20">
-          <Inscription text={engraving} className={`!text-[2.6rem] !leading-none ${cave ? CAVE_CARVE : "opacity-40"}`} />
+      {engraving && cave && (
+        // Carved into the cave wall itself, read as the light reaches it
+        <div className="pointer-events-none mt-14 h-[clamp(70px,9vw,130px)] overflow-hidden md:mt-16">
+          <Engraving text={engraving} height={130} stone="#1c1b19" start="top 95%" end="bottom 40%" />
         </div>
       )}
     </header>
@@ -98,9 +96,6 @@ export function Plate({
   return (
     <div className={`${shape} ${cave ? "cave" : "bg-soft"} grid place-items-center`} role="img" aria-label={name}>
       <p className={`say-sm px-8 text-center ${cave ? "" : "opacity-80"}`}>{name}</p>
-      <div className="pointer-events-none absolute inset-x-0 bottom-8 px-6">
-        <Inscription text={name} className={`!text-[1.6rem] !leading-none ${cave ? CAVE_CARVE : "opacity-50"}`} />
-      </div>
     </div>
   );
 }

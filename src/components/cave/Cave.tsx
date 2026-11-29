@@ -9,9 +9,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Logo } from "@/components/Logo";
-import { Inscription } from "@/components/Inscription";
+import { Engraving } from "@/components/Engraving";
+import { ArchDoor } from "@/components/story/ArchDoor";
 import { Stage, scrub, useScene, useSceneRef, gsap } from "@/components/story/engine";
 
 const CAVE = { bg: "#1e1e1c", ink: "#e7e3de" };
@@ -46,43 +47,60 @@ export function useHeaderTone() {
 }
 
 /** A cave mouth: a true arch that only ever scales uniformly, so it never turns into a box. */
-function Mouth({ className, color }: { className: string; color: string }) {
-  return (
-    <div
-      className={`${className} absolute aspect-[2/3] w-[min(22vw,30svh)] max-md:w-[46vw]`}
-      style={{ background: color, borderRadius: "999px 999px 0 0", transformOrigin: "50% 100%" }}
-      aria-hidden="true"
-    />
-  );
-}
-
 /** Drop-in for server pages: keeps the header in step with the walk. */
 export function HeaderTone() {
   useHeaderTone();
   return null;
 }
 
-/* 1 · Outside, in daylight. The mouth of the cave grows and swallows you. */
+function Mouth({ className, color, children }: { className: string; color: string; children?: React.ReactNode }) {
+  return (
+    <div
+      className={`${className} absolute aspect-[2/3] w-[min(24vw,34svh)] overflow-hidden max-md:w-[56vw]`}
+      style={{ background: color, borderRadius: "999px 999px 0 0", transformOrigin: "50% 100%" }}
+      aria-hidden="true"
+    >
+      {children}
+    </div>
+  );
+}
+
+/* 1 · Outside, in daylight. Inside the mouth of the cave, an inscription waits in the dark.
+   The first scroll brings the light in from the upper right and the carving is read;
+   then the arch opens and swallows you, as before. */
 export function Entrance() {
   const ref = useSceneRef();
+  const light = useRef<(p: number) => void>(() => {});
   useScene(ref, (el) => {
     const mouth = el.querySelector<HTMLElement>(".cv-mouth")!;
+    const carving = el.querySelector<HTMLElement>(".cv-carving")!;
     const cover = () => (Math.hypot(window.innerWidth, window.innerHeight) * 2.2) / mouth.offsetWidth;
     const tl = scrub(el, 0.4);
-    tl.eventCallback("onUpdate", () => setTone(tl.progress() > 0.62));
-    tl.fromTo(mouth, { scale: 1 }, { scale: cover, duration: 1, ease: "power3.in" }, 0)
-      .to(".cv-out", { opacity: 0, y: -40, duration: 0.4 }, 0.08)
-      .fromTo(".cv-in", { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.9);
+    tl.eventCallback("onUpdate", () => {
+      const p = tl.progress();
+      setTone(p > 0.7);
+      light.current(Math.min(1, 0.08 + p / 0.3));
+      // The carving is left behind once you pass through: stop painting it.
+      carving.style.visibility = p > 0.55 ? "hidden" : "visible";
+    });
+    tl.to(".cv-out", { opacity: 0, y: -40, duration: 0.22 }, 0.2)
+      .fromTo(mouth, { scale: 1 }, { scale: cover, duration: 0.72, ease: "power3.in" }, 0.28)
+      .to(carving, { opacity: 0, duration: 0.14 }, 0.38)
+      .fromTo(".cv-in", { opacity: 0 }, { opacity: 1, duration: 0.08 }, 0.92);
   });
 
   return (
-    <Stage sceneRef={ref} length={2.4} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
-      <div className="cv-out absolute inset-x-0 top-[17svh] px-6 text-center">
-        <Logo className="mx-auto h-[12svh] w-auto" arch="var(--accent)" />
-        <h1 className="say mt-6">كهف الإبداع.</h1>
+    <Stage sceneRef={ref} length={3} label="مدخل الكهف" className="bg-bg" stageClassName="flex flex-col items-center">
+      <div className="cv-out absolute inset-x-0 top-[13svh] px-6 text-center">
+        <Logo className="mx-auto h-[10svh] w-auto" arch="var(--accent)" />
+        <h1 className="say mt-5">كهف الإبداع.</h1>
         <p className="info mt-1 text-mute">مرّر للدخول</p>
       </div>
-      <Mouth className="cv-mouth bottom-0" color={CAVE.bg} />
+      <Mouth className="cv-mouth bottom-0" color={CAVE.bg}>
+        <div className="cv-carving absolute inset-0">
+          <Engraving text="توسم" sweep="manual" control={(set) => (light.current = set)} label="نقش «توسّم» بالخط الدادني" />
+        </div>
+      </Mouth>
       <p className="cv-in say absolute top-[38svh] text-[#e7e3de] opacity-0">ادخل.</p>
     </Stage>
   );
@@ -113,8 +131,8 @@ export function Inside() {
         ))}
       </ul>
       {/* The one engraving on this page, carved low on the cave wall */}
-      <div className="pointer-events-none mt-28 overflow-hidden">
-        <Inscription text="هنا تولد العلامات" className="!text-[4rem] !leading-none !text-[#e7e3de]/[.08] ![text-shadow:0_-1px_0_rgba(0,0,0,.7),0_1px_0_rgba(255,255,255,.05)]" />
+      <div className="pointer-events-none mt-24 h-[clamp(90px,12vw,170px)] overflow-hidden">
+        <Engraving text="هنا تولد العلامات" height={170} stone="#1e1e1c" start="top 95%" end="bottom 55%" />
       </div>
     </section>
   );
@@ -162,6 +180,7 @@ export function Work({ href, src, trait, name, sector, line, shape, side, accent
         }`}
       >
         <Link href={href} className={`group block shrink-0 ${frame}`} aria-label={`${name} — ${line}`} data-reveal>
+          <ArchDoor slug={href.split("/").pop() ?? ""}>
           <div className="torch relative h-full w-full overflow-hidden" style={{ ["--x" as string]: "54%", ["--y" as string]: "50%", ["--r" as string]: "62%" }}>
             <Image
               src={src}
@@ -177,6 +196,7 @@ export function Work({ href, src, trait, name, sector, line, shape, side, accent
               aria-hidden="true"
             />
           </div>
+          </ArchDoor>
         </Link>
         <div data-reveal>
           <p className="trait text-[#e7e3de]/90">{trait}</p>

@@ -1,6 +1,7 @@
 import { Entrance, Inside, Work, More, Crafts, Exit, HeaderTone, type WorkProps } from "@/components/cave/Cave";
 import { img } from "@/lib/projects";
 import { asset } from "@/lib/asset";
+import { ArchLoader } from "@/components/cave/ArchLoader";
 import { getProjects, getServices } from "@/lib/cms";
 
 /* Home: a quiet walk through the cave of creativity.
@@ -20,6 +21,7 @@ export default async function Home() {
 
   return (
     <>
+      <ArchLoader />
       <HeaderTone />
       <Entrance />
       <Inside />

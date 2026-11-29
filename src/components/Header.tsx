@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { toDadan } from "@/lib/inscribe";
 
 // The studio's own navigation stays short and quiet. The academy and store are
 // separate worlds reached from the footer, the way a house keeps its shop apart.
@@ -21,11 +22,30 @@ export function Header() {
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    // Inside the menu: Esc closes it, and Tab stays within it.
+    const menu = document.getElementById("mobile-menu");
+    const items = () => Array.from(menu?.querySelectorAll<HTMLElement>("a, button") ?? []);
+    items()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        document.getElementById("menu-button")?.focus();
+      } else if (e.key === "Tab") {
+        const list = [document.getElementById("menu-button")!, ...items()];
+        const i = list.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i + 1) % list.length;
+        e.preventDefault();
+        list[next]?.focus();
+      }
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
   }, [open]);
 
   return (
     <>
-      <header className="site-header fixed inset-x-0 top-0 z-50 backdrop-blur-xl">
+      <header className="site-header fixed inset-x-0 top-0 z-50 backdrop-blur-xl" data-open={open || undefined}>
         <div className="wrap flex h-16 items-center justify-between gap-6">
           <Link href="/" aria-label="توسّم — الصفحة الرئيسية" className="block shrink-0" onClick={() => setOpen(false)}>
             <Logo className="h-11 w-auto" arch="var(--w-ink, var(--accent))" />
@@ -48,8 +68,9 @@ export function Header() {
               تواصل
             </Link>
             <button
+              id="menu-button"
               type="button"
-              className="grid h-10 w-10 place-items-center md:hidden"
+              className="relative z-[60] grid h-11 w-11 place-items-center md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
@@ -64,20 +85,42 @@ export function Header() {
         </div>
       </header>
 
+      {/* The menu: you step back into the cave. It rises in the shape of the arch,
+          and the sections stand in the light that comes from the upper right. */}
       <div
         id="mobile-menu"
-        className={`fixed inset-0 z-40 bg-bg pt-20 transition-opacity duration-300 md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+        className={`mobile-menu fixed inset-0 z-40 text-[#e7e3de] md:hidden ${open ? "is-open" : "pointer-events-none"}`}
         aria-hidden={!open}
+        inert={!open}
       >
-        <nav aria-label="القائمة" className="wrap flex flex-col">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="border-b border-line py-5 text-2xl font-medium">
-              {l.label}
-            </Link>
-          ))}
-          <Link href="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)} className="border-b border-line py-5 text-2xl font-medium">
-            تواصل
-          </Link>
+        <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(90% 60% at 100% 0%, rgba(245,230,204,.16), transparent 70%)" }} aria-hidden="true" />
+        <nav aria-label="القائمة" className="relative flex h-full flex-col justify-center px-8 pb-10">
+          {[...links, { href: "/contact", label: "تواصل", match: "/contact" }].map((l, i) => {
+            const current = pathname.startsWith(l.match);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                aria-current={current ? "page" : undefined}
+                className="menu-item flex items-baseline gap-4 py-3 text-[2.2rem] font-light leading-tight"
+                style={{ ["--i" as string]: i }}
+              >
+                <span className="w-7 text-[1.1rem] opacity-50 [font-family:var(--font-dadan),serif]" aria-hidden="true">
+                  {current ? toDadan(l.label.replace("عن ", "")).slice(0, 2) : ""}
+                </span>
+                <span className={current ? "" : "opacity-80"}>{l.label}</span>
+              </Link>
+            );
+          })}
+          <div className="menu-item mt-10 flex gap-6 text-[0.95rem] text-[#b7b3ac]" style={{ ["--i" as string]: links.length + 1 }}>
+            <Link href="/academy" onClick={() => setOpen(false)}>الأكاديمية</Link>
+            {!process.env.NEXT_PUBLIC_BASE_PATH && (
+              <Link href="/store" onClick={() => setOpen(false)}>
+                المتجر
+              </Link>
+            )}
+          </div>
         </nav>
       </div>
     </>

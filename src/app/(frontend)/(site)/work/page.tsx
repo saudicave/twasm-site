@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { img } from "@/lib/projects";
 import { getProjects } from "@/lib/cms";
+import { ArchDoor } from "@/components/story/ArchDoor";
 
 export const metadata: Metadata = { title: "الأعمال", description: "كل مشروع عالم، وكل عالم بدأ بسِمة." };
 
@@ -29,9 +30,11 @@ export default async function WorkIndex() {
             style={{ background: p.tone, color: light ? "#e7e3de" : "#1e1e1c" }}
           >
             <div className={`flex min-h-[92svh] flex-col justify-center gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] ${flip ? "md:flex-row-reverse" : "md:flex-row"}`}>
+              <ArchDoor slug={p.slug}>
               <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(34vw,560px)]" data-reveal>
                 <Image src={p.cover ?? img(p.slug, p.slug === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 34vw, 92vw" className="object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.03]" />
               </div>
+              </ArchDoor>
               <div data-reveal>
                 <p className="trait">{p.sima[0]}</p>
                 <p className="info mt-3">

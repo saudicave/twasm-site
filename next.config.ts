@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     images: { unoptimized: true },
   }),
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
+  // The site has two root layouts (the site and the admin), so unmatched URLs get their own carved 404.
+  experimental: { globalNotFound: true },
   turbopack: {
     rules: {
       "*.css": {

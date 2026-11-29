@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Logo";
-import { Inscription } from "@/components/Inscription";
+import { Engraving } from "@/components/Engraving";
 
 /** Sign in / sign up: the cave on one side, the form on the other. */
 export function AuthShell({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
@@ -18,8 +18,8 @@ export function AuthShell({ title, lead, children }: { title: string; lead: stri
           <Logo className="h-[7svh] w-auto opacity-90" arch="#e7e3de" />
         </div>
         <p className="say-sm mt-10 text-[#e7e3de]/90">ما تعلّمناه في الكهف.</p>
-        <div className="pointer-events-none absolute inset-x-0 bottom-10 px-10">
-          <Inscription text="أكاديمية توسم" className="!text-[2.2rem] !leading-none !text-[#e7e3de]/[.08] ![text-shadow:0_-1px_0_rgba(0,0,0,.7),0_1px_0_rgba(255,255,255,.05)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-10 h-[110px] px-10">
+          <Engraving text="أكاديمية توسم" height={110} stone="#1c1b19" sweep="once" />
         </div>
       </div>
     </section>

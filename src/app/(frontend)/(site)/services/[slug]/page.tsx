@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { Mark } from "@/components/Marks";
 import { img } from "@/lib/projects";
 import { getServices, getProjects } from "@/lib/cms";
+import { ArchDoor } from "@/components/story/ArchDoor";
+import { HeaderTone } from "@/components/cave/Cave";
 
 export async function generateStaticParams() {
   return (await getServices()).map((s) => ({ slug: s.slug }));
@@ -27,26 +29,28 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
 
   return (
     <article>
-      <header className="flex flex-col gap-12 px-6 pt-32 pb-20 md:flex-row md:items-end md:gap-16 md:px-[8vw] md:pt-40 md:pb-28">
+      <HeaderTone />
+      {/* A service is told as a path from the dark to full light: reading, then form. */}
+      <header data-tone="dark" className="cave flex flex-col gap-12 px-6 pt-32 pb-20 md:flex-row md:items-end md:gap-16 md:px-[8vw] md:pt-40 md:pb-28">
         <div className="flex-1">
-          <p className="info rise text-mute">الخدمات</p>
+          <p className="info rise cave-mute">الخدمات</p>
           <h1 className="say rise mt-2" style={{ ["--d" as string]: "0.06s" }}>
             {s.name}
           </h1>
-          <p className="say-sm rise text-mute" style={{ ["--d" as string]: "0.12s" }}>
+          <p className="say-sm rise cave-mute" style={{ ["--d" as string]: "0.12s" }}>
             {s.line}
           </p>
           <p className="info rise mt-8 max-w-xl" style={{ ["--d" as string]: "0.18s" }}>
             {s.intro}
           </p>
         </div>
-        <div className="rise arch relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-soft md:w-[min(30vw,460px)]" style={{ ["--d" as string]: "0.2s" }}>
+        <div className="rise arch relative aspect-[3/4] w-full shrink-0 overflow-hidden bg-[#2a2825] md:w-[min(30vw,460px)]" style={{ ["--d" as string]: "0.2s" }}>
           <Image src={s.coverUrl ?? (s.cover ? img(s.cover[0], s.cover[1]) : img(s.work[0] ?? "mh", 1))} alt="" fill priority sizes="(min-width:768px) 30vw, 92vw" className="object-cover" />
         </div>
       </header>
 
-      <section className="bg-soft px-6 py-24 md:px-[8vw] md:py-32">
-        <h2 className="info text-mute">متى تحتاجه</h2>
+      <section data-tone="dark" className="bg-[#2a2825] px-6 py-24 text-[#e7e3de] md:px-[8vw] md:py-32">
+        <h2 className="info text-[#b7b3ac]">متى تحتاجه</h2>
         <ul className="mt-6 space-y-4">
           {s.signals.map((sig) => (
             <li key={sig} className="say-sm max-w-4xl" data-reveal>
@@ -56,19 +60,19 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </ul>
       </section>
 
-      <section className="px-6 py-24 md:px-[8vw] md:py-32">
-        <h2 className="info text-mute">كيف نشتغل</h2>
+      <section className="bg-[#e7e3de] px-6 py-24 text-[#1e1e1c] md:px-[8vw] md:py-32">
+        <h2 className="info opacity-70">كيف نشتغل</h2>
         <ol className="mt-8 grid gap-10 md:grid-cols-4 md:gap-8">
           {s.steps.map((st) => (
             <li key={st.title} className="border-t border-ink pt-5" data-reveal>
               <h3 className="say-sm">{st.title}</h3>
-              <p className="info mt-2 text-mute">{st.text}</p>
+              <p className="info mt-2 opacity-70">{st.text}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="px-6 pb-24 md:px-[8vw] md:pb-32">
+      <section className="px-6 py-24 md:px-[8vw] md:py-32">
         <h2 className="info text-mute">ما تستلمه</h2>
         <ul className="mt-8 grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {s.deliverables.map((d) => (
@@ -87,9 +91,11 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         return (
           <Link key={w} href={`/work/${w}`} className="group block" style={{ background: p.tone, color: light ? "#e7e3de" : "#1e1e1c" }}>
             <div className={`flex flex-col gap-10 px-6 py-20 md:items-end md:gap-16 md:px-[8vw] md:py-28 ${i % 2 ? "md:flex-row-reverse" : "md:flex-row"}`}>
+              <ArchDoor slug={w}>
               <div className="arch relative aspect-[3/4] w-full shrink-0 overflow-hidden md:w-[min(30vw,460px)]">
                 <Image src={p.cover ?? img(w, w === "mh" ? 14 : 1)} alt={`${p.nameAr} — ${p.discipline}`} fill sizes="(min-width:768px) 30vw, 92vw" className="object-cover transition-transform duration-[1400ms] group-hover:scale-[1.03]" />
               </div>
+              </ArchDoor>
               <div>
                 <p className="info opacity-70">من هذا الفصل</p>
                 <p className="trait">{p.sima[0]}</p>

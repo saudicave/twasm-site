@@ -42,10 +42,13 @@ export function ContactForm({ email }: { email: string }) {
   };
 
   if (state === "sent") {
+    // The end of the path, and the one place on the site where the arch opens all the way.
     return (
-      <div role="status" className="py-10">
-        <p className="say-md">وصلتنا رسالتك.</p>
-        <p className="info mt-3 text-mute">نقرأها بعناية، ونرد عليك خلال يومي عمل.</p>
+      <div role="status" className="arch-open relative grid min-h-[44svh] place-items-center overflow-hidden px-8 py-16 text-center text-[#1e1e1c]">
+        <div>
+          <p className="say-md">وصلتنا رسالتك.</p>
+          <p className="info mt-3 opacity-75">نقرأها بعناية، ونرد عليك خلال يومي عمل.</p>
+        </div>
       </div>
     );
   }

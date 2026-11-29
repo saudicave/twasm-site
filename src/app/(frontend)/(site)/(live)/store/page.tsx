@@ -33,7 +33,7 @@ export default async function Store() {
               {rest.map((p) => (
                 <li key={p.id} data-reveal>
                   <Link href={`/store/${p.slug}`} className="group block">
-                    <Plate src={p.cover} name={p.title} sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
+                    <Plate src={p.cover} name={p.title} ratio="aspect-[3/4]" arch sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 92vw" />
                     <Meta p={p} />
                   </Link>
                 </li>

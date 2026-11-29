@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { img } from "@/lib/projects";
 import { getArticles, getProjects } from "@/lib/cms";
+import { ReadingLight } from "@/components/ReadingLight";
 
 export async function generateStaticParams() {
   return (await getArticles()).map((j) => ({ slug: j.slug }));
@@ -28,6 +29,7 @@ export default async function Article({ params }: PageProps<"/journal/[slug]">) 
 
   return (
     <article>
+      <ReadingLight />
       <header className="wrap pt-28 pb-12 text-center md:pt-36 md:pb-16">
         <p className="rise small-label">
           {j.tag} · {ar(j.read)} دقائق قراءة

@@ -9,7 +9,7 @@ export default async function Contact() {
   const wa = whatsapp.replace(/[^\d]/g, "");
   return (
     <div className="px-6 pt-36 pb-28 md:px-[8vw] md:pt-44 md:pb-36">
-      <h1 className="say rise max-w-[14ch]">لنبدأ من السؤال الصحيح.</h1>
+      <h1 className="say rise max-w-[16ch]">ما الذي لم يُقرأ بعد في علامتك؟</h1>
       <p className="info rise mt-5 max-w-xl text-mute" style={{ ["--d" as string]: "0.06s" }}>
         نختار عددًا محدودًا من المشاريع كل عام، لنمنح كل علامة ما تستحقه من وقت. نقرأ كل رسالة بعناية، ونرد خلال يومي عمل.
       </p>

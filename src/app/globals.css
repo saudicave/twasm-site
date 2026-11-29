@@ -19,6 +19,10 @@
   --font-sans: var(--font-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-serif: var(--font-latin), "Helvetica Neue", Arial, sans-serif;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The one motion curve of the site: slow at the end, the way a stone settles. No bounce. */
+  --ease-stone: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-big: 750ms;
+  --t-small: 200ms;
 }
 
 :root {
@@ -71,8 +75,12 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-emerald);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+.cave :focus-visible,
+[data-tone="dark"] :focus-visible {
+  outline-color: #d7ccb8;
 }
 
 /* ---------- type: clear and confident ---------- */
@@ -184,10 +192,10 @@ body {
   padding: 0.55rem 1.5rem;
   border-radius: 999px;
   font-size: 0.98rem;
-  font-weight: 500;
+  font-weight: 600;
   background: var(--ink);
   color: var(--bg);
-  transition: opacity 0.25s, transform 0.25s;
+  transition: opacity var(--t-small) var(--ease-stone), transform var(--t-small) var(--ease-stone);
 }
 .btn:hover {
   opacity: 0.85;
@@ -323,14 +331,14 @@ a:hover .carved-hover {
 /* Editorial statement voice: Plex SemiBold, large. */
 .statement {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 300;
   line-height: 1.3;
   font-size: clamp(2.3rem, 5.6vw, 5.4rem);
   letter-spacing: 0;
 }
 .statement-sm {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.6;
   font-size: clamp(1.6rem, 3vw, 2.6rem);
 }
@@ -411,7 +419,7 @@ select {
 /* Headline voice: Plex SemiBold. */
 .naskh {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 300;
   line-height: 1.3;
 }
 
@@ -451,7 +459,7 @@ select {
   color: #b7b3ac;
 }
 
-/* Plex scale: weight carries the voice. trait 200 (a whisper at display size), say 600, say-sm 500. Arabic is never tracked. */
+/* Plex scale: large type is light, as if lit (trait 200, say 300, say-sm 400); labels and buttons are SemiBold. Arabic is never tracked. */
 .trait {
   font-family: var(--font-sans);
   font-weight: 200;
@@ -461,20 +469,20 @@ select {
 }
 .say {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 300;
   font-size: clamp(2.6rem, 7vw, 6.5rem);
   line-height: 1.3;
 }
 .say-sm {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   font-size: clamp(1.9rem, 3.2vw, 2.8rem);
   line-height: 1.45;
 }
 /* Detail pages (a course, a product, an article): a title that holds a line or two, never three. */
 .say-md {
   font-family: var(--font-sans);
-  font-weight: 600;
+  font-weight: 300;
   font-size: clamp(2.2rem, 4.5vw, 4rem);
   line-height: 1.32;
 }
@@ -605,3 +613,106 @@ select {
 }
 
 
+
+/* ---------- The arch loader ---------- */
+html.no-loader .arch-loader {
+  display: none;
+}
+.arch-loader {
+  transition: background-color 600ms var(--ease-stone);
+}
+.arch-loader .arch-fill {
+  transition: opacity 500ms var(--ease-stone);
+}
+.arch-loader.is-open {
+  background-color: transparent;
+  pointer-events: none;
+}
+.arch-loader.is-open .arch-fill {
+  opacity: 0;
+}
+
+/* ---------- The arch as a door: card → project and back ---------- */
+::view-transition-group(.arch-door) {
+  animation-duration: var(--t-big);
+  animation-timing-function: var(--ease-stone);
+}
+::view-transition-old(.arch-door),
+::view-transition-new(.arch-door) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-stone);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 150ms !important;
+  }
+  ::view-transition-group(.arch-door) {
+    animation: none !important;
+  }
+}
+
+/* ---------- The menu rises in the shape of the arch ---------- */
+.mobile-menu {
+  background: radial-gradient(120% 90% at 50% 45%, #1e1e1c 0%, #171615 60%, #121110 100%);
+  clip-path: inset(100% 0 0 0 round 999px 999px 0 0);
+  transition: clip-path var(--t-big) var(--ease-stone);
+}
+.mobile-menu.is-open {
+  clip-path: inset(0 0 0 0 round 0);
+}
+.mobile-menu .menu-item {
+  opacity: 0;
+  transform: translateX(14px); /* from the right, where the light and the reading begin */
+  transition: opacity 500ms var(--ease-stone), transform 500ms var(--ease-stone);
+}
+.mobile-menu.is-open .menu-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(200ms + var(--i) * 50ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu .menu-item {
+    transition: opacity 150ms;
+    clip-path: none;
+    transform: none;
+  }
+  .mobile-menu:not(.is-open) {
+    opacity: 0;
+  }
+}
+.site-header[data-open] {
+  background: transparent !important;
+  color: #e7e3de !important;
+  backdrop-filter: none;
+}
+
+/* ---------- Contact: the arch opens all the way, once ---------- */
+.arch-open {
+  background: radial-gradient(120% 120% at 100% 0%, #fbf6ec 0%, #efe6d6 45%, #e7e3de 100%);
+  animation: arch-open 1100ms var(--ease-stone) both;
+}
+@keyframes arch-open {
+  from {
+    clip-path: inset(10% 42% 0 42% round 999px 999px 0 0);
+  }
+  60% {
+    clip-path: inset(0 0 0 0 round 999px 999px 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 22px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arch-open {
+    animation: none;
+  }
+}

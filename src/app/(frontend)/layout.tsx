@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic, Hanken_Grotesk, Noto_Sans_Old_North_Arabian } from "next/font/google";
 import "../globals.css";
 import { Motion } from "@/components/Motion";
+import { archLoaderScript } from "@/components/cave/archLoaderScript";
 
 // IBM Plex Sans Arabic carries the whole site, in all seven weights:
 // the expression comes from contrast (a whisper-thin display word against firm semibold headlines).
@@ -22,7 +23,11 @@ const latin = Hanken_Grotesk({
   display: "swap",
 });
 
+// Absolute links for share cards: the public address when deployed, localhost while building.
+const siteURL = process.env.NEXT_PUBLIC_SERVER_URL || (process.env.PAGES_BASE_PATH ? "https://saudicave.github.io" : "http://localhost:3210");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteURL),
   title: { default: "توسّم — استراتيجية العلامات التجارية وإدارتها وتصميمها", template: "%s — توسّم" },
   description: "توسّم بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها.",
   applicationName: "توسّم",
@@ -45,8 +50,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Apply the saved theme before paint (white is the default). */}
         <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("twasm-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+        <script dangerouslySetInnerHTML={{ __html: archLoaderScript }} />
       </head>
       <body>
+        {/* Who we are, for search engines */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "توسّم",
+              alternateName: "Twasm",
+              url: `${siteURL}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/`,
+              description: "بيت سعودي لاستراتيجية العلامات التجارية وإدارتها وتصميمها.",
+              areaServed: "SA",
+            }),
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:bg-charcoal focus:px-4 focus:py-2 focus:text-stone"
